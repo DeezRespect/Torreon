@@ -1,15 +1,21 @@
 """Build the project page in English and Spanish from the same components as the report.
 
-GitHub Pages serves the docs folder. After moving to a custom domain, change
-SITE_URL and run:  python tools/build_site.py
+Cloudflare serves the docs folder at SITE_URL (see wrangler.jsonc). This also writes
+the security headers of the site and its security.txt, so it passes its own checks.
+Run it after any change to the page or the sample reports, and at least once a year,
+because security.txt expires:  python tools/build_site.py
 """
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
+import re
 import struct
 import sys
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +36,7 @@ from torreon.scenarios import SCENARIOS  # noqa: E402
 from torreon.ui import css_markup, environment  # noqa: E402
 from torreon.ui.view import SEVERITIES, WallRow, repair_view, report_view, scenario_view, short_name, state_name  # noqa: E402
 
-SITE_URL = "https://deezrespect.github.io/Torreon/"
+SITE_URL = "https://torreon.dev/"
 REPO_URL = "https://github.com/DeezRespect/Torreon"
 SITE = Path(__file__).parent / "site"
 
@@ -157,6 +163,56 @@ def render(lang: str) -> str:
     )
 
 
+def headers(pages: list[str]) -> str:
+    """Response headers for every page. Only the inline code that was built here can run."""
+
+    def hashes(tag: str) -> str:
+        """Hashes of the inline blocks. Data blocks, such as the JSON of the demo, never run."""
+        found = {
+            code
+            for page in pages
+            for attrs, code in re.findall(rf"<{tag}([^>]*)>(.*?)</{tag}>", page, re.DOTALL)
+            if "application/json" not in attrs
+        }
+        digests = sorted(base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() for code in found)
+        return " ".join(f"'sha256-{d}'" for d in digests)
+
+    policy = "; ".join(
+        [
+            "default-src 'none'",
+            f"script-src {hashes('script')}",
+            f"style-src {hashes('style')}",
+            "img-src 'self'",
+            "font-src data:",
+            "base-uri 'none'",
+            "form-action 'none'",
+            "frame-ancestors 'none'",
+        ]
+    )
+    rules = {
+        "Content-Security-Policy": policy,
+        "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+    }
+    lines = ["/*", *(f"  {name}: {value}" for name, value in rules.items())]
+    if any(len(line) > 2000 for line in lines):
+        raise ValueError("Cloudflare ignores header lines over 2,000 characters")
+    return "\n".join(lines) + "\n"
+
+
+def security_txt(now: datetime) -> str:
+    """RFC 9116 asks for an expiry date of less than a year."""
+    return (
+        f"Contact: {REPO_URL}/security/advisories/new\n"
+        f"Expires: {now + timedelta(days=360):%Y-%m-%dT00:00:00Z}\n"
+        "Preferred-Languages: es, en\n"
+        f"Canonical: {SITE_URL}.well-known/security.txt\n"
+        f"Policy: {REPO_URL}/blob/main/SECURITY.md\n"
+    )
+
+
 def main() -> None:
     for lang in LANGUAGES:
         extra = SITE / f"{lang}.json"
@@ -167,7 +223,12 @@ def main() -> None:
         with language(lang):
             target.write_text(render(lang), encoding="utf-8")
         print(f"Wrote {target.relative_to(ROOT)}")
-    (ROOT / "docs" / ".nojekyll").touch()
+    docs = ROOT / "docs"
+    (docs / ".nojekyll").touch()
+    (docs / "_headers").write_text(headers([p.read_text("utf-8") for p in sorted(docs.rglob("*.html"))]), encoding="utf-8")
+    (docs / ".well-known").mkdir(exist_ok=True)
+    (docs / ".well-known" / "security.txt").write_text(security_txt(datetime.now(timezone.utc)), encoding="utf-8")
+    print("Wrote docs/_headers and docs/.well-known/security.txt")
 
 
 def _unlinked(row: WallRow) -> WallRow:

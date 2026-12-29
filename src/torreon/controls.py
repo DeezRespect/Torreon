@@ -58,16 +58,21 @@ GOVERNANCE = ("ISO-A.6.8", "CSF-ID.RA-08")
 # --- National regulations, added on request ------------------------------------
 #
 # Each entry was read in the official text. ``docs/normas-argentinas.md`` says what
-# each point asks for, where to read it and why the check relates to it. Names stay in Spanish because that is how
-# the regulation is cited.
+# each point asks for, where to read it and why the check relates to it. Names stay in
+# Spanish because that is how the regulation is cited.
 
 BCRA = "BCRA"
 DA641 = "DA 641/2021"
 
+# Which text the references were taken from. The reports print it, so nobody has to guess the version.
+NORMS_READ = "2026-12-29"
+NORMS_REVIEWER = ""  # name and role of the professional who checked the mapping. Empty means nobody has.
+
 FRAMEWORK_NOTES = {
     BCRA: "Requisitos mínimos para la gestión y control de los riesgos de tecnología y seguridad de la información, "
     "texto ordenado por Comunicación “A” 8401 (vigencia 06/02/2026)",
-    DA641: "Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I",
+    DA641: "Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I "
+    "de la Decisión Administrativa 641/2021",
 }
 
 NORMS: dict[str, dict[str, Control]] = {
@@ -107,6 +112,11 @@ NORM_CHECKS: dict[str, dict[str, tuple[str, ...]]] = {
         "GOV-001": ("BCRA-5.8.2", "DA641-8"),
     }
 }
+
+
+def norm_texts(norms: Collection[str] = ()) -> dict[str, str]:
+    """The regulations cited, with the exact text each reference comes from."""
+    return {c.framework: FRAMEWORK_NOTES[c.framework] for n in sorted(norms) for c in NORMS[n].values()}
 
 
 def catalog(norms: Collection[str] = ()) -> dict[str, Control]:

@@ -243,3 +243,18 @@ def test_csv_cells_cannot_become_formulas():
     assert "'=cmd|x" in render_csv(r) and "'=Reports" in render_csv(r)
     for row in csv.reader(io.StringIO(render_csv(r))):
         assert not any(cell[:1] in "=+-@" for cell in row if cell)
+
+
+def test_reports_say_which_text_was_cited_and_that_nobody_reviewed_it():
+    html, md = render_html(sample(), norms=["ar"]), render_markdown(sample(), norms=["ar"])
+    for text in (html, md):
+        assert "The regulations were read on 2026-12-29, and no legal or audit professional has reviewed" in text
+        assert "Comunicación “A” 8401" in text and "Decisión Administrativa 641/2021" in text
+    cited = json.loads(render_json(sample(), ["ar"]))["regulations"]
+    assert [c["name"] for c in cited] == ["BCRA", "DA 641/2021"]
+    assert all(c["read_on"] == "2026-12-29" and c["mapping_reviewed_by"] is None for c in cited)
+
+
+def test_reports_without_regulations_do_not_mention_them():
+    assert "The regulations were read on" not in render_html(sample()) + render_markdown(sample())
+    assert "regulations" not in json.loads(render_json(sample()))

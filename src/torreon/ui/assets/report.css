@@ -5,6 +5,7 @@
 .verdict .page>.docline{border-bottom:1px solid var(--line)}
 .verdict-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr);gap:var(--s6) var(--split-gap);align-items:end;padding-block:var(--s7) var(--s6)}
 .verdict-grid.alone{grid-template-columns:minmax(0,1fr)}
+.limits{max-width:60ch;margin-top:var(--s4);color:var(--muted);font-size:var(--t-small)}
 .gaps h2{font:640 var(--t-body)/1.5 var(--sans);letter-spacing:0;padding-bottom:var(--s2)}
 .gaps li{display:grid;grid-template-columns:5.75rem minmax(0,1fr);gap:var(--s4);padding-block:var(--s3);border-top:1px solid var(--line)}
 .gaps a{font-weight:620}

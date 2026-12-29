@@ -1,7 +1,7 @@
 {
   "tool": "torreon",
-  "version": "1.1.0",
-  "started_at": "2026-12-29T07:01:44.366400+00:00",
+  "version": "1.1.1",
+  "started_at": "2026-12-29T16:10:21.692847+00:00",
   "organization": "ACME (demo data)",
   "average_score": 56,
   "totals": {
@@ -1123,7 +1123,7 @@
   ],
   "history": [
     {
-      "started_at": "2026-10-14T07:01:44.366400+00:00",
+      "started_at": "2026-10-14T16:10:21.692847+00:00",
       "average_score": 32,
       "graded_domains": 4,
       "totals": {
@@ -1135,7 +1135,7 @@
       "open_cases": 5
     },
     {
-      "started_at": "2026-12-09T07:01:44.366400+00:00",
+      "started_at": "2026-12-09T16:10:21.692847+00:00",
       "average_score": 43,
       "graded_domains": 4,
       "totals": {
@@ -1314,8 +1314,8 @@
     }
   ],
   "comparison": {
-    "since": "2026-12-09T07:01:44.366400+00:00",
-    "version": "1.1.0",
+    "since": "2026-12-09T16:10:21.692847+00:00",
+    "version": "1.1.1",
     "counts": {
       "new": 1,
       "worse": 1,

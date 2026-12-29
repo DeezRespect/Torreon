@@ -3,7 +3,26 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.1] - 2026-12-29
+
+### Added
+
+- A note next to the grades, in every readable report and in the terminal: the grade only covers these checks, an A does
+  not mean the site is secure, and this is not an audit.
+- With `--norms`, the report, Markdown and JSON (`regulations`) say which text of each regulation was cited, when it was
+  read and that no legal or audit professional has reviewed the mapping yet.
+
+### Changed
+
+- The project page moved to [torreon.dev](https://torreon.dev/). It sends the security headers that Torreon checks and has
+  its own `security.txt`.
+
+### Fixed
+
+- The Markdown report shows everything a server sends as plain text. Before, a header or a TXT record could add links,
+  images, headings or table rows to it. The HTML report, the CSV and the terminal were not affected.
+- Recommendations such as `include:<your-provider>` lost the part between angle brackets in Markdown.
+- Control characters are removed from the CSV.
 
 ## [1.1.0] - 2026-12-29
 

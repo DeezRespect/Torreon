@@ -16,7 +16,7 @@ from ..accepted import acceptance
 from ..checks import REGISTRY
 from ..checks.base import CheckSpec
 from ..compare import Change, point
-from ..controls import FRAMEWORK_NOTES, catalog, describe, keys_for
+from ..controls import FRAMEWORK_NOTES, NORMS_READ, NORMS_REVIEWER, catalog, describe, keys_for
 from ..i18n import Msg, _, _n
 from ..models import DomainReport, Finding, ScanReport, Severity
 from ..net import PRIVATE_NOTE
@@ -444,6 +444,26 @@ def change_view(report: ScanReport, anchors: dict[str, str]) -> dict[str, Any] |
 MAX_SHOWN = 12  # scans in the evolution table
 
 
+def grade_limits(report: ScanReport, only: Collection[str] | None = None) -> str:
+    """What a grade does not say. It goes next to the grades, because that is where people overread them."""
+    if not any(d.graded for d in report.domains):
+        return ""
+    return _n(
+        sum(len(a.checks) for a in areas(only)),
+        "The grade only covers {n} check made from outside. An A does not mean the site is secure, and this is not an audit.",
+        "The grade only covers {n} checks made from outside. An A does not mean the site is secure, and this is not an audit.",
+    )
+
+
+def norms_status() -> str:
+    """When the cited regulations were read and who, if anyone, reviewed the mapping."""
+    if NORMS_REVIEWER:
+        return _("The regulations were read on {date}. Mapping reviewed by {name}.", date=NORMS_READ, name=NORMS_REVIEWER)
+    return _(
+        "The regulations were read on {date}, and no legal or audit professional has reviewed this mapping yet.", date=NORMS_READ
+    )
+
+
 def claim(report: ScanReport) -> str:
     """The first thing someone could do today, in one sentence. Empty if nothing is open."""
     if all(not d.answered for d in report.domains):
@@ -572,6 +592,8 @@ def report_view(report: ScanReport, only: Collection[str] | None = None, norms: 
         "registry_count": len(REGISTRY),
         "headline": headline(report),
         "summary": summary(report),
+        "grade_limits": grade_limits(report, only),
+        "norms_status": norms_status() if norms else "",
         "dossiers": dossiers,
         "rows": rows,
         "tally": {

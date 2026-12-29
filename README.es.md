@@ -6,7 +6,7 @@
 
 **Mirá tus dominios como los ve alguien de afuera.**
 
-[Sitio web](https://deezrespect.github.io/Torreon/es/) · [Reporte de ejemplo](https://deezrespect.github.io/Torreon/sample/es/report.html) · [English](README.md)
+[Sitio web](https://torreon.dev/es/) · [Reporte de ejemplo](https://torreon.dev/sample/es/report.html) · [English](README.md)
 
 </div>
 
@@ -34,7 +34,7 @@ uno.
 <img src="docs/img/es/report-case.png" alt="Un caso con datos de ejemplo: cinco problemas permiten tomar una sesión en un dominio y alcanza con arreglar dos">
 
 **Podés probar los arreglos antes de hacerlos.** Marcás lo que pensás arreglar y ves cómo se cierra el muro, suben las notas
-y se frenan los casos. [Probalo en la página](https://deezrespect.github.io/Torreon/es/#wall-h).
+y se frenan los casos. [Probalo en la página](https://torreon.dev/es/#wall-h).
 
 **Verifica que el arreglo funcionó.** Volvés a escanear y comparás: cada problema queda como corregido, mejorado, igual,
 peor, nuevo o sin verificar, con la evidencia de los dos días lado a lado. Si un sitio no responde, nada cuenta como
@@ -109,7 +109,7 @@ navegador, pegá el mismo texto en *Riesgos aceptados*.
 ## El reporte
 
 El reporte HTML es un solo archivo, sin scripts ni pedidos externos. Se puede enviar por correo, archivar o imprimir en PDF.
-**[Abrí el reporte de ejemplo](https://deezrespect.github.io/Torreon/sample/es/report.html)**.
+**[Abrí el reporte de ejemplo](https://torreon.dev/sample/es/report.html)**.
 
 ## Qué revisa
 
@@ -123,7 +123,8 @@ ISO/IEC 27001:2022, NIST CSF 2.0 y CIS Controls v8. Están todos en el [catálog
 - **No es un test de penetración** ni lo reemplaza. No escanea puertos, no envía ataques y no intenta iniciar sesión.
 - Ve la página principal y los registros DNS públicos, nada más.
 - Una buena nota significa que estos 16 chequeos salieron bien. **No garantiza que el sitio sea seguro.**
-- Que un chequeo se relacione con una norma no significa que la norma se cumpla.
+- Que un chequeo se relacione con una norma no significa que la norma se cumpla. Ningún profesional legal o de auditoría
+  revisó todavía esas relaciones.
 - Los casos se deducen de los resultados. Cada uno dice qué más tiene que pasar para que ocurra.
 - Una comparación mira dos momentos. No ve lo que pasó en el medio.
 - Los resultados describen un momento puntual y hay que leerlos en contexto.

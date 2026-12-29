@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.15-3776ab)
 ![License](https://img.shields.io/badge/license-MIT-3a4d44)
 
-[Website](https://deezrespect.github.io/Torreon/) · [Sample report](https://deezrespect.github.io/Torreon/sample/report.html) · [Español](README.es.md)
+[Website](https://torreon.dev/) · [Sample report](https://torreon.dev/sample/report.html) · [Español](README.es.md)
 
 </div>
 
@@ -42,7 +42,7 @@ over an open session or sending email that looks like yours, and works out the f
 <img src="docs/img/report-case.png" alt="A case with demo data: five issues allow taking over a session on one domain, and fixing two of them is enough">
 
 **You can try the repairs first.** Tick what you plan to fix and watch the wall close, the grades rise and the cases stop.
-[Try it on the project page](https://deezrespect.github.io/Torreon/#wall-h).
+[Try it on the project page](https://torreon.dev/#wall-h).
 
 **It checks that a fix worked.** Scan again and compare: each issue comes back as fixed, improved, the same, worse, new or
 not verified, with the evidence of both days side by side. If a site does not answer, nothing counts as fixed.
@@ -164,9 +164,9 @@ app, paste the same text under *Accepted risks*. There is an [example file](exam
 ## The report
 
 The HTML report is one file with no scripts and no external requests. You can email it, archive it or print it to PDF.
-**[Open the sample report](https://deezrespect.github.io/Torreon/sample/report.html)**, or read it as
+**[Open the sample report](https://torreon.dev/sample/report.html)**, or read it as
 [Markdown](docs/sample/report.md), [JSON](docs/sample/report.json) or [CSV](docs/sample/findings.csv). The
-[Spanish sample](https://deezrespect.github.io/Torreon/sample/es/report.html) also cites the Argentine regulations.
+[Spanish sample](https://torreon.dev/sample/es/report.html) also cites the Argentine regulations.
 
 Each issue keeps five things apart: what was observed, the evidence, why it matters, what to do and which controls it
 relates to.
@@ -198,7 +198,8 @@ grade.
 - A good grade means these 16 checks went well. **It does not mean the site is secure.**
 - Results describe one moment and one place on the internet. A CDN or firewall can answer differently to someone else.
 - Read each finding in context. A missing header matters less on a static page than on an online bank.
-- Control and regulation references help a risk conversation. They are not a certification or an audit opinion.
+- Control and regulation references help a risk conversation. They are not a certification or an audit opinion, and no
+  legal or audit professional has reviewed the Argentine ones yet.
 - The cases are deduced from the results. Each one says what else has to be true for it to happen.
 - A comparison looks at two moments. It cannot see what happened between them.
 - The simulator is a projection. It assumes that each fix is done as recommended and that nothing new shows up.

@@ -176,6 +176,7 @@ i.is-pass,i.is-fixed{border-top-width:2px}
 .verdict .page>.docline{border-bottom:1px solid var(--line)}
 .verdict-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr);gap:var(--s6) var(--split-gap);align-items:end;padding-block:var(--s7) var(--s6)}
 .verdict-grid.alone{grid-template-columns:minmax(0,1fr)}
+.limits{max-width:60ch;margin-top:var(--s4);color:var(--muted);font-size:var(--t-small)}
 .gaps h2{font:640 var(--t-body)/1.5 var(--sans);letter-spacing:0;padding-bottom:var(--s2)}
 .gaps li{display:grid;grid-template-columns:5.75rem minmax(0,1fr);gap:var(--s4);padding-block:var(--s3);border-top:1px solid var(--line)}
 .gaps a{font-weight:620}
@@ -391,12 +392,12 @@ i.is-pass,i.is-fixed{border-top-width:2px}
   <div class="docline">
     <p class="brand"><svg class="mark" viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M1 1h5v4h3.5V1h5v4H18V1h5v10h-3v16h-6v-7h-4v7H4V11H1z" fill="currentColor"/></svg>Torreon</p>
     <p>Reporte de postura de seguridad de <b>ACME (datos de ejemplo)</b></p>
-    <p class="when"><time datetime="2026-12-29T07:01:44.366400+00:00">2026-12-29, 07:01 UTC</time></p>
+    <p class="when"><time datetime="2026-12-29T16:10:21.692847+00:00">2026-12-29, 16:10 UTC</time></p>
   </div>
   <div class="verdict-grid">
     <div>
       <h1>5 problemas de severidad alta en 1 de 4 dominios</h1>
-<p class="lede">Desde el 2026-12-09: 4 corregidos, 1 mejoró, 1 nuevo, 1 empeoró, 14 sin verificar. Hoy alguien podría enviar correos en nombre de 3 de 4 dominios. legacy.acme.example tiene el puntaje más bajo, 0 de 100. El promedio es 56. old.acme.example no respondió y no tiene nota.</p>    </div>
+<p class="lede">Desde el 2026-12-09: 4 corregidos, 1 mejoró, 1 nuevo, 1 empeoró, 14 sin verificar. Hoy alguien podría enviar correos en nombre de 3 de 4 dominios. legacy.acme.example tiene el puntaje más bajo, 0 de 100. El promedio es 56. old.acme.example no respondió y no tiene nota.</p><p class="limits">La nota solo cubre 16 chequeos hechos desde afuera. Una A no significa que el sitio sea seguro, y esto no es una auditoría.</p>    </div>
     <div class="gaps">
       <h2>Brechas más importantes</h2>
       <ol>
@@ -1287,7 +1288,7 @@ i.is-pass,i.is-fixed{border-top-width:2px}
 <div class="page">
   <div class="wall-intro">
     <h2 id="controls-h">Registro de controles</h2>
-    <p>Cómo se relacionan los resultados con los marcos que citaría un auditor. Un chequeo aprobado respalda un control. No prueba que esté implementado por completo.</p>
+    <p>Cómo se relacionan los resultados con los marcos que citaría un auditor. Un chequeo aprobado respalda un control. No prueba que esté implementado por completo. Las normas se leyeron el 2026-12-29 y ningún profesional legal o de auditoría revisó todavía esta relación.</p>
   </div>
   <table class="sheet">
     <caption>ISO 27001</caption>
@@ -1426,7 +1427,7 @@ i.is-pass,i.is-fixed{border-top-width:2px}
     </tbody>
   </table>
   <table class="sheet">
-    <caption>DA 641/2021<span class="why" lang="es">Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I</span></caption>
+    <caption>DA 641/2021<span class="why" lang="es">Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I de la Decisión Administrativa 641/2021</span></caption>
     <thead><tr><th scope="col">Control</th><th scope="col" class="n">Problemas</th><th scope="col" class="n">Dominios afectados</th><th scope="col" class="n">Chequeos aprobados</th><th scope="col">Chequeos con problemas</th></tr></thead>
     <tbody>
       <tr>
@@ -1482,7 +1483,7 @@ i.is-pass,i.is-fixed{border-top-width:2px}
       <p>Un problema crítico limita el puntaje a 59. La A empieza en 90, la B en 80, la C en 70 y la D en 60. Menos es F.</p>
     </div>
   </div>
-  <p class="end">Generado por Torreon 1.1.0. Los resultados describen lo que se veía al momento del escaneo. Evaluá solo dominios propios o para los que tengas autorización.</p>
+  <p class="end">Generado por Torreon 1.1.1. Los resultados describen lo que se veía al momento del escaneo. Evaluá solo dominios propios o para los que tengas autorización.</p>
 </div>
 </section></main>
 </body>

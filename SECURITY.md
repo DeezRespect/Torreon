@@ -27,7 +27,7 @@ their `security.txt`.
 - It connects only to public addresses. The check runs on the resolved address, so it also covers redirects.
 - Every request has a timeout, and responses are read up to 32 KB.
 - The app listens on 127.0.0.1 only, rejects requests from other origins, and limits scans and domains.
-- Evidence is escaped in HTML and stripped of control characters in the terminal.
+- Evidence is escaped in HTML and Markdown, and stripped of control characters in the CSV and the terminal.
 - Reports are saved only where you ask. Torreon sends nothing to its author and has no telemetry.
 
 Reports can contain details that help an attacker, such as software versions. Share them with care.

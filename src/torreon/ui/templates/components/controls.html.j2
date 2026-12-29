@@ -2,7 +2,7 @@
 <div class="page">
   <div class="wall-intro">
     <h2 id="controls-h">{{ _("Control register") }}</h2>
-    <p>{{ _("How the results line up with the frameworks an auditor would cite. Passing checks support a control. They do not prove that it is fully implemented.") }}</p>
+    <p>{{ _("How the results line up with the frameworks an auditor would cite. Passing checks support a control. They do not prove that it is fully implemented.") }}{% if norms_status %} {{ norms_status }}{% endif %}</p>
   </div>
   {% for fw in frameworks %}
   <table class="sheet">

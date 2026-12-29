@@ -9,7 +9,8 @@ Con `--norms ar`, Torreon cita junto a cada chequeo el punto de dos normas argen
   Anexo I de la Decisión Administrativa 641/2021.
   [Texto oficial](https://argentina.gob.ar/normativa/351345_dea641_pdf/archivo).
 
-Los dos textos se leyeron el 29/12/2026.
+Los dos textos se leyeron el 29/12/2026. **Ningún profesional legal o de auditoría revisó todavía estas relaciones.** El
+reporte, el Markdown y el JSON muestran las dos cosas junto a las normas.
 
 > **Que un chequeo se relacione con un punto no significa que se cumpla la norma.** Torreon ve lo que muestra un sitio
 > público. Las normas piden además políticas, responsables, registros y controles internos que no se ven desde afuera.
@@ -35,4 +36,5 @@ Los dos textos se leyeron el 29/12/2026.
   le muestran a cualquiera qué software está expuesto.
 
 Si una referencia te parece equivocada o la norma cambió, [abrí un issue](https://github.com/DeezRespect/Torreon/issues)
-con el punto y el texto. El mapa está en [`controls.py`](../src/torreon/controls.py).
+con el punto y el texto. El mapa está en [`controls.py`](../src/torreon/controls.py). Si trabajás en riesgo, legales o
+auditoría y querés revisarlo, también es bienvenido: tu nombre aparecería en el reporte solo si estás de acuerdo.

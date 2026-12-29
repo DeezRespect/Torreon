@@ -1,0 +1,11 @@
+{
+  // Publishes the docs folder at torreon.dev with Cloudflare Workers. Only the project page
+  // uses this: Torreon itself runs on your computer and needs no server.
+  "name": "torreon",
+  "compatibility_date": "2026-12-29",
+  "assets": { "directory": "./docs" },
+  "routes": [
+    { "pattern": "torreon.dev", "custom_domain": true },
+    { "pattern": "www.torreon.dev", "custom_domain": true }
+  ]
+}

@@ -10,6 +10,7 @@
     <div>
       <h1>{{ headline }}</h1>
       {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
+      {% if grade_limits %}<p class="limits">{{ grade_limits }}</p>{% endif %}
     </div>
     {% if gaps %}
     <div class="gaps">

@@ -54,7 +54,7 @@ EXPORTS: dict[str, tuple[str, Callable[[Job], str]]] = {
     "html": ("text/html", lambda job: render_html(_finished(job), job.only, current(), job.norms)),
     "json": ("application/json", lambda job: render_json(_finished(job), job.norms)),
     "csv": ("text/csv", lambda job: render_csv(_finished(job), current(), job.norms)),
-    "md": ("text/markdown", lambda job: render_markdown(_finished(job), current(), job.norms)),
+    "md": ("text/markdown", lambda job: render_markdown(_finished(job), current(), job.norms, job.only)),
 }
 
 

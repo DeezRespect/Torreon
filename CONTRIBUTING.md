@@ -13,7 +13,8 @@ make check
 ```
 
 Without `make` (Windows), run the same steps: `ruff check .`, `ruff format --check .`, `mypy src` and `pytest`.
-The project page is built with `python tools/build_site.py`, and its screenshots with `python tools/screenshots.py`.
+The project page is built with `python tools/build_site.py`, and its screenshots with `python tools/screenshots.py`. The
+build also writes the page's security headers, so run it after changing the page or the sample reports.
 
 ## Workflow
 

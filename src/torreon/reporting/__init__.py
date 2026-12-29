@@ -9,14 +9,26 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from collections.abc import Collection
 from typing import Any
 
 from ..accepted import acceptance
-from ..controls import describe, keys_for
+from ..controls import NORMS_READ, NORMS_REVIEWER, describe, keys_for, norm_texts
 from ..i18n import _, _n, language
 from ..models import ScanReport
-from ..ui.view import SEVERITIES, change_view, claim, no_answer, scenario_view, since, state_name, trend
+from ..ui.view import (
+    SEVERITIES,
+    change_view,
+    claim,
+    grade_limits,
+    no_answer,
+    norms_status,
+    scenario_view,
+    since,
+    state_name,
+    trend,
+)
 from .html import render_html
 
 __all__ = ["render_csv", "render_html", "render_json", "render_markdown"]
@@ -41,6 +53,11 @@ def render_json(report: ScanReport, norms: Collection[str] = ()) -> str:
         for c in scenario_view(report, {})
     ]
     data["comparison"] = _comparison(report)
+    if norms:
+        data["regulations"] = [
+            {"name": name, "text": text, "read_on": NORMS_READ, "mapping_reviewed_by": NORMS_REVIEWER or None}
+            for name, text in norm_texts(norms).items()
+        ]
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
@@ -110,20 +127,38 @@ def render_csv(report: ScanReport, lang: str = "en", norms: Collection[str] = ()
     return buf.getvalue()
 
 
+def _plain(value: str) -> str:
+    """One line without control characters, which could move or colour text in a terminal."""
+    return " ".join("".join(ch if ch.isprintable() else " " for ch in value).split())
+
+
 def _cell(value: str) -> str:
     """Keep text sent by a server from being read as a formula by a spreadsheet."""
-    return "'" + value if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+    value = _plain(value)
+    return "'" + value if value[:1] in ("=", "+", "-", "@") else value
 
 
-def render_markdown(report: ScanReport, lang: str = "en", norms: Collection[str] = ()) -> str:
+def _md(value: str) -> str:
+    """Text that Markdown shows as it is: no HTML, links, images, headings or table cells."""
+    return re.sub(r"([\\`*_\[\]<>|~#!&])", r"\\\1", _plain(value))
+
+
+def render_markdown(
+    report: ScanReport, lang: str = "en", norms: Collection[str] = (), only: Collection[str] | None = None
+) -> str:
     with language(lang):
-        return _markdown(report, norms)
+        return _markdown(report, norms, only)
 
 
-def _markdown(report: ScanReport, norms: Collection[str]) -> str:
+def _markdown(report: ScanReport, norms: Collection[str], only: Collection[str] | None) -> str:
     when = f"{report.started_at:%Y-%m-%d %H:%M} UTC"
     made = (
-        _("Generated {when} by Torreon {version} for {name}", when=when, version=report.tool_version, name=report.organization)
+        _(
+            "Generated {when} by Torreon {version} for {name}",
+            when=when,
+            version=report.tool_version,
+            name=_md(report.organization),
+        )
         if report.organization
         else _("Generated {when} by Torreon {version}", when=when, version=report.tool_version)
     )
@@ -135,6 +170,8 @@ def _markdown(report: ScanReport, norms: Collection[str]) -> str:
     for d in report.domains:
         cells = [f"**{d.grade or _('none')}**", "" if d.score is None else d.score, *(d.count(s) for s in SEVERITIES)]
         lines.append(f"| {d.domain} | " + " | ".join(str(c) for c in cells) + " |")
+    if limits := grade_limits(report, only):
+        lines += ["", limits]
     if changes := change_view(report, {}):
         title = _("What changed since {date}", date=changes["since"])
         lines += ["", f"## {title}", "", f"{since(report)} {trend(report)}".strip(), ""]
@@ -142,8 +179,8 @@ def _markdown(report: ScanReport, norms: Collection[str]) -> str:
             lines += [f"**{_(g['name'])}.** {_(g['note'])}", ""]
             for r in g["rows"]:
                 told = [(_("Before"), r["before"]), (_("Now"), r["now"])]
-                seen = ". ".join(f"{name}: {_(text).rstrip('.')}" for name, text in told if text)
-                lines.append(f"- {_(r['title'])} ({r['domain']}). {seen}.")
+                seen = ". ".join(f"{name}: {_md(_(text)).rstrip('.')}" for name, text in told if text)
+                lines.append(f"- {_md(_(r['title']))} ({r['domain']}). {seen}.")
             lines.append("")
         lines.pop()
     opened = [c for c in scenario_view(report, {}) if c["open"]]
@@ -157,11 +194,11 @@ def _markdown(report: ScanReport, norms: Collection[str]) -> str:
         for risk in report.accepted:
             text = _(
                 "{issue} on {domain}, until {date}. Responsible: {owner}. Reason: {reason}.",
-                issue=_(risk.issue),
+                issue=_md(_(risk.issue)),
                 domain=risk.domain,
                 date=risk.expires.isoformat(),
-                owner=risk.owner,
-                reason=risk.reason.rstrip("."),
+                owner=_md(risk.owner),
+                reason=_md(risk.reason).rstrip("."),
             )
             if risk.status == "expired":
                 text += " " + _("Expired. The issue counts again.")
@@ -173,7 +210,7 @@ def _markdown(report: ScanReport, norms: Collection[str]) -> str:
     for d in report.domains:
         lines += ["", f"## {d.domain}: " + (f"{d.grade} ({d.score}/100)" if d.graded else _("no grade")), ""]
         if not d.answered:
-            lines += [no_answer(d), ""]
+            lines += [_md(no_answer(d)), ""]
         elif not d.graded:
             lines.append(_("No check returned a result."))
         elif not d.issues:
@@ -181,17 +218,26 @@ def _markdown(report: ScanReport, norms: Collection[str]) -> str:
         for f in d.issues:
             controls = ", ".join(c.label for c in describe(f.check_id, f.controls, norms))
             lines += [
-                f"### [{state_name(f.severity.value).upper()}] {_(f.title)} `{f.check_id}`",
+                f"### [{state_name(f.severity.value).upper()}] {_md(_(f.title))} `{f.check_id}`",
                 "",
-                f"- **{_('Evidence')}:** {_(f.evidence)}",
-                f"- **{_('Recommended action')}:** {_(f.recommendation)}",
+                f"- **{_('Evidence')}:** {_md(_(f.evidence))}",
+                f"- **{_('Recommended action')}:** {_md(_(f.recommendation))}",
                 f"- **{_('Controls')}:** {controls}",
             ]
             if a := acceptance(report, d.domain, f):
-                note = _("Accepted by {owner} until {date}: {reason}", owner=a.owner, date=a.expires.isoformat(), reason=a.reason)
+                until = a.expires.isoformat()
+                note = _("Accepted by {owner} until {date}: {reason}", owner=_md(a.owner), date=until, reason=_md(a.reason))
                 lines.append(f"- {note}")
             lines.append("")
         if d.errors:
             failed = _n(len(d.errors), "{n} request failed", "{n} requests failed")
-            lines += ["", f"**{failed}:** " + "; ".join(_(e) for e in dict.fromkeys(d.errors))]
+            lines += ["", f"**{failed}:** " + "; ".join(_md(_(e)) for e in dict.fromkeys(d.errors))]
+    if norms:
+        lines += ["", f"## {_('Regulations cited')}", ""]
+        lines += [f"- **{name}**: {text}" for name, text in norm_texts(norms).items()]
+        met = _(
+            "The Argentine regulations are cited by the point each check relates to. "
+            "A passed check does not mean that the regulation is met."
+        )
+        lines += ["", f"{met} {norms_status()}"]
     return "\n".join(lines) + "\n"

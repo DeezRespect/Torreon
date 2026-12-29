@@ -215,7 +215,7 @@ def _finish(args: argparse.Namespace, report: ScanReport, only: set[str] | None 
     for path, renderer in (
         (args.html, partial(render_html, only=only, lang=lang, norms=args.norms)),
         (args.json, partial(render_json, norms=args.norms)),
-        (args.md, partial(render_markdown, lang=lang, norms=args.norms)),
+        (args.md, partial(render_markdown, lang=lang, norms=args.norms, only=only)),
         (args.csv, partial(render_csv, lang=lang, norms=args.norms)),
     ):
         if path:

@@ -1,6 +1,6 @@
 # Reporte de postura de seguridad
 
-*Generado el 2026-12-29 07:01 UTC por Torreon 1.1.0 para ACME (datos de ejemplo)*
+*Generado el 2026-12-29 16:10 UTC por Torreon 1.1.1 para ACME (datos de ejemplo)*
 
 **Hoy alguien podría enviar correos en nombre de 3 de 4 dominios.**
 
@@ -10,6 +10,8 @@
 | shop.acme.example | **D** | 68 | 0 | 0 | 4 | 6 |
 | legacy.acme.example | **F** | 0 | 0 | 5 | 4 | 7 |
 | old.acme.example | **sin nota** |  | 0 | 0 | 2 | 0 |
+
+La nota solo cubre 16 chequeos hechos desde afuera. Una A no significa que el sitio sea seguro, y esto no es una auditoría.
 
 ## Qué cambió desde el 2026-12-09
 
@@ -46,7 +48,7 @@ Desde el 2026-12-09: 4 corregidos, 1 mejoró, 1 nuevo, 1 empeoró, 14 sin verifi
 
 **Mejoró.** Sigue ahí, con menos severidad.
 
-- DMARC solo observa (p=none) (shop.acme.example). Antes: No hay registro v=DMARC1 en _dmarc.shop.acme.example. El dominio recibe correo (tiene MX). Ahora: v=DMARC1; p=none.
+- DMARC solo observa (p=none) (shop.acme.example). Antes: No hay registro v=DMARC1 en \_dmarc.shop.acme.example. El dominio recibe correo (tiene MX). Ahora: v=DMARC1; p=none.
 
 **Corregido.** El chequeo volvió a correr y ya no lo encuentra.
 
@@ -125,7 +127,7 @@ No se encontraron problemas.
 ### [BAJA] DMARC no tiene dirección para reportes `EML-002`
 
 - **Evidencia:** No tiene la etiqueta rua=, así que no recibís reportes agregados.
-- **Qué hacer:** Agregar rua=mailto:<dirección> para ver quién envía correo con tu dominio.
+- **Qué hacer:** Agregar rua=mailto:\<dirección\> para ver quién envía correo con tu dominio.
 - **Controles:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5, BCRA 5.3, DA 641/2021 Directriz 9
 
 ### [BAJA] No hay security.txt `GOV-001`
@@ -158,13 +160,13 @@ No se encontraron problemas.
 ### [ALTA] SPF permite cualquier remitente (+all) `EML-001`
 
 - **Evidencia:** v=spf1 +all
-- **Qué hacer:** Cambiar '+all' por '-all' (o '~all' mientras se prueba).
+- **Qué hacer:** Cambiar '+all' por '-all' (o '\~all' mientras se prueba).
 - **Controles:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5, BCRA 5.3, DA 641/2021 Directriz 9
 
 ### [ALTA] No hay registro DMARC `EML-002`
 
-- **Evidencia:** No hay registro v=DMARC1 en _dmarc.legacy.acme.example. El dominio recibe correo (tiene MX).
-- **Qué hacer:** Publicar 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<dominio>' y pasar a p=reject cuando los reportes estén limpios.
+- **Evidencia:** No hay registro v=DMARC1 en \_dmarc.legacy.acme.example. El dominio recibe correo (tiene MX).
+- **Qué hacer:** Publicar 'v=DMARC1; p=quarantine; rua=mailto:dmarc@\<dominio\>' y pasar a p=reject cuando los reportes estén limpios.
 - **Controles:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5, BCRA 5.3, DA 641/2021 Directriz 9
 
 ### [MEDIA] Falta el encabezado HSTS `TRN-005`
@@ -241,14 +243,21 @@ El servidor web no respondió, así que la mayoría de los chequeos no pudo corr
 ### [MEDIA] No hay registro SPF `EML-001`
 
 - **Evidencia:** No hay registro TXT v=spf1 en old.acme.example; cualquiera puede decir que envía correo desde ahí.
-- **Qué hacer:** Publicar un registro TXT como 'v=spf1 include:<tu-proveedor> -all'.
+- **Qué hacer:** Publicar un registro TXT como 'v=spf1 include:\<tu-proveedor\> -all'.
 - **Controles:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5, BCRA 5.3, DA 641/2021 Directriz 9
 
 ### [MEDIA] No hay registro DMARC `EML-002`
 
-- **Evidencia:** No hay registro v=DMARC1 en _dmarc.old.acme.example.
-- **Qué hacer:** Publicar 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<dominio>' y pasar a p=reject cuando los reportes estén limpios.
+- **Evidencia:** No hay registro v=DMARC1 en \_dmarc.old.acme.example.
+- **Qué hacer:** Publicar 'v=DMARC1; p=quarantine; rua=mailto:dmarc@\<dominio\>' y pasar a p=reject cuando los reportes estén limpios.
 - **Controles:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5, BCRA 5.3, DA 641/2021 Directriz 9
 
 
 **Fallaron 4 pedidos:** Falló la conexión TLS con old.acme.example:443: se agotó el tiempo de espera; Falló GET http://old.acme.example/: se agotó el tiempo de espera; Falló GET https://old.acme.example/: se agotó el tiempo de espera; Falló GET https://old.acme.example/.well-known/security.txt: se agotó el tiempo de espera
+
+## Normas citadas
+
+- **BCRA**: Requisitos mínimos para la gestión y control de los riesgos de tecnología y seguridad de la información, texto ordenado por Comunicación “A” 8401 (vigencia 06/02/2026)
+- **DA 641/2021**: Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I de la Decisión Administrativa 641/2021
+
+Las normas argentinas se citan por el punto con el que se relaciona cada chequeo. Un chequeo aprobado no significa que se cumpla la norma. Las normas se leyeron el 2026-12-29 y ningún profesional legal o de auditoría revisó todavía esta relación.

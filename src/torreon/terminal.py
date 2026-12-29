@@ -23,6 +23,7 @@ from .ui.view import (
     WallRow,
     areas,
     change_view,
+    grade_limits,
     headline,
     no_answer,
     scenario_view,
@@ -137,6 +138,8 @@ def print_summary(console: Console, report: ScanReport, only: set[str] | None = 
     console.print(Text(headline(report).replace("\u00a0", " "), style="bold"))
     if text := summary(report):
         console.print(Text(text))
+    if text := grade_limits(report, only):
+        console.print(Text(text, style="dim"))
     _print_changes(console, report)
     opened = [c for c in scenario_view(report, {}) if c["open"]]
     if opened:

@@ -51,6 +51,8 @@ and the related controls. Low-severity findings share a table so they do not bur
 - **"Not checked" is not "passed".** A domain that does not answer gets no grade, because checks that cannot run take no
   points away.
 - **Passing checks are not compliance.** The control register says so.
+- **The limits go next to the grade.** The first screen says how many checks it covers and that an A is not proof of a
+  secure site. A note at the end of the report is a note nobody reads.
 - **Motion only reports work.** The base of a row brightens while that domain is being checked. It stops for people who
   prefer reduced motion.
 - **Evidence is untrusted.** Templates always escape it and the terminal prints it as plain text.

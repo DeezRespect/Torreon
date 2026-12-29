@@ -1,6 +1,6 @@
 # Security posture report
 
-*Generated 2026-12-29 07:01 UTC by Torreon 1.1.0 for ACME (demo data)*
+*Generated 2026-12-29 16:10 UTC by Torreon 1.1.1 for ACME (demo data)*
 
 **Today someone could send email as 3 of 4 domains.**
 
@@ -10,6 +10,8 @@
 | shop.acme.example | **D** | 68 | 0 | 0 | 4 | 6 |
 | legacy.acme.example | **F** | 0 | 0 | 5 | 4 | 7 |
 | old.acme.example | **none** |  | 0 | 0 | 2 | 0 |
+
+The grade only covers 16 checks made from outside. An A does not mean the site is secure, and this is not an audit.
 
 ## What changed since 2026-12-09
 
@@ -46,7 +48,7 @@ Since 2026-12-09: 4 fixed, 1 improved, 1 new, 1 worse, 14 not verified. On the 3
 
 **Improved.** It is still there, with less severity.
 
-- DMARC is monitoring only (p=none) (shop.acme.example). Before: No v=DMARC1 record at _dmarc.shop.acme.example. The domain receives email (MX present). Now: v=DMARC1; p=none.
+- DMARC is monitoring only (p=none) (shop.acme.example). Before: No v=DMARC1 record at \_dmarc.shop.acme.example. The domain receives email (MX present). Now: v=DMARC1; p=none.
 
 **Fixed.** The check ran again and no longer finds it.
 
@@ -125,7 +127,7 @@ No issues found.
 ### [LOW] DMARC has no reporting address `EML-002`
 
 - **Evidence:** No rua= tag, so you receive no aggregate reports.
-- **Recommended action:** Add rua=mailto:<address> to see who sends mail as your domain.
+- **Recommended action:** Add rua=mailto:\<address\> to see who sends mail as your domain.
 - **Controls:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5
 
 ### [LOW] No security.txt `GOV-001`
@@ -158,13 +160,13 @@ No issues found.
 ### [HIGH] SPF allows any sender (+all) `EML-001`
 
 - **Evidence:** v=spf1 +all
-- **Recommended action:** Replace '+all' with '-all' (or '~all' while testing).
+- **Recommended action:** Replace '+all' with '-all' (or '\~all' while testing).
 - **Controls:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5
 
 ### [HIGH] No DMARC record `EML-002`
 
-- **Evidence:** No v=DMARC1 record at _dmarc.legacy.acme.example. The domain receives email (MX present).
-- **Recommended action:** Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>' and move to p=reject once reports are clean.
+- **Evidence:** No v=DMARC1 record at \_dmarc.legacy.acme.example. The domain receives email (MX present).
+- **Recommended action:** Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@\<domain\>' and move to p=reject once reports are clean.
 - **Controls:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5
 
 ### [MEDIUM] HSTS header missing `TRN-005`
@@ -241,13 +243,13 @@ The web server did not answer, so most checks could not run. A score would only 
 ### [MEDIUM] No SPF record `EML-001`
 
 - **Evidence:** No v=spf1 TXT record on old.acme.example; anyone can claim to send mail from it.
-- **Recommended action:** Publish one TXT record like 'v=spf1 include:<your-provider> -all'.
+- **Recommended action:** Publish one TXT record like 'v=spf1 include:\<your-provider\> -all'.
 - **Controls:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5
 
 ### [MEDIUM] No DMARC record `EML-002`
 
-- **Evidence:** No v=DMARC1 record at _dmarc.old.acme.example.
-- **Recommended action:** Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>' and move to p=reject once reports are clean.
+- **Evidence:** No v=DMARC1 record at \_dmarc.old.acme.example.
+- **Recommended action:** Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@\<domain\>' and move to p=reject once reports are clean.
 - **Controls:** ISO 27001 A.5.14, NIST CSF 2.0 PR.PS-01, CIS v8 9.5
 
 

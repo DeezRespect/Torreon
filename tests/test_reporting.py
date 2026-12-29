@@ -8,6 +8,7 @@ import re
 from conftest import FakeTransport, bad_site, good_site, tls_info
 from torreon.checks import REGISTRY
 from torreon.cli import main
+from torreon.compare import compare
 from torreon.controls import CATALOG
 from torreon.models import ScanReport
 from torreon.net import HTTPResponse, TransportError
@@ -183,3 +184,69 @@ def test_html_does_not_present_missing_results_as_passed():
 
 def test_html_handles_an_empty_report():
     assert "No domains were assessed" in render_html(ScanReport([], tool_version="test"))
+
+
+HOSTILE = (
+    '<script>alert(1)</script>,"x"\r\n=cmd|calc\n| a | b |\n# Fake title\n'
+    "[click](javascript:alert(1)) ![i](https://evil.example/p.png) \x1b[31mRED\x1b[0m [red]markup[/red]"
+)
+
+
+def hostile_report() -> ScanReport:
+    """A server that puts markup, line breaks and terminal codes everywhere it can."""
+    t = good_site()
+    home = "https://example.com/"
+    headers = dict.fromkeys(("x-frame-options", "permissions-policy", "referrer-policy"), HOSTILE)
+    headers |= {"server": f"nginx/1.0 {HOSTILE}", "content-security-policy": f"script-src 'unsafe-inline' {HOSTILE}"}
+    headers["strict-transport-security"] = f"max-age=1; {HOSTILE}"
+    t.pages[home] = HTTPResponse(home, 200, headers, (f"{HOSTILE}=1",))
+    t.txt_records["example.com"] = [f"v=spf1 {HOSTILE} +all"]
+    t.txt_records["_dmarc.example.com"] = [f"v=DMARC1; p=none; {HOSTILE}"]
+    before = ScanReport([scan_domain("example.com", t)], "test")
+    after = ScanReport([scan_domain("example.com", t)], "test", organization=HOSTILE)
+    compare(after, before)
+    assert any("alert(1)" in f.evidence for f in after.domains[0].issues)
+    return after
+
+
+def test_hostile_values_stay_text_in_html():
+    page = render_html(hostile_report())
+    assert "<script" not in page and "<img" not in page
+    assert not re.search(r'(?:href|src)="(?:javascript|https://evil)', page)
+
+
+def test_hostile_values_stay_text_in_markdown():
+    text = render_markdown(hostile_report())
+    unescaped = re.sub(r"\\.", "", text)  # what is left after the escaped characters
+    assert not re.search(r"<\w|\]\(|!\[", unescaped)
+    assert not any(line.startswith(("# Fake", "| a", "=cmd")) for line in text.splitlines())
+    assert "\x1b" not in text
+    assert "alert(1)" in text  # it is shown, not hidden
+
+
+def test_hostile_values_stay_in_their_csv_cell():
+    text = render_csv(hostile_report())
+    rows = list(csv.reader(io.StringIO(text)))
+    assert len({len(r) for r in rows}) == 1 and len(rows) == len(text.splitlines())
+    assert "\x1b" not in text and not any(c[:1] in "=+-@" for r in rows for c in r if c)
+
+
+def test_markdown_keeps_the_placeholders_of_a_recommendation():
+    text = render_markdown(ScanReport([scan_domain("weak.example", bad_site())], "test"))
+    assert "<domain>" in re.sub(r"\\(.)", r"\1", text) and "<domain>" not in text
+
+
+def test_the_limits_of_the_grade_are_next_to_it():
+    report = sample()
+    note = "The grade only covers 16 checks made from outside. An A does not mean the site is secure, and this is not an audit."
+    assert note in render_html(report).split('id="wall"')[0]
+    assert note in render_markdown(report).split("\n## ")[0]
+    assert "La nota solo cubre 16 chequeos" in render_markdown(report, "es")
+    assert "The grade only covers 5 checks" in render_html(report, only={"transport"})
+    assert "The grade only covers 5 checks" in render_markdown(report, only={"transport"})
+    assert "The grade only covers 1 check made" in render_markdown(report, only={"HDR-001"})
+
+
+def test_a_report_without_grades_has_no_note_about_them():
+    report = ScanReport([scan_domain("gone.example", FakeTransport(tls_result=TransportError("no answer")))], tool_version="test")
+    assert "The grade only covers" not in render_html(report) + render_markdown(report)
