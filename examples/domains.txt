@@ -1,0 +1,4 @@
+# One domain or URL per line. Lines starting with # are ignored.
+# Only scan domains you own or are authorised to assess.
+example.com
+www.example.org

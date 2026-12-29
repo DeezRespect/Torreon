@@ -1,0 +1,78 @@
+/* The wall. One block per check: whole, broken by severity, or not built.
+   Colour fills the hole, not the stone, so a more severe issue shows more of it. */
+.block{--tone:var(--low);display:block;position:relative;height:3.75rem;color:var(--tone);text-decoration:none;font-style:normal}
+.is-pass{background:var(--stone);border-top:3px solid var(--ok)}
+.is-pending{border:1px dashed var(--line);border-bottom:0}
+.is-unknown{border:1px solid var(--line-strong);border-bottom:0;background:repeating-linear-gradient(-45deg,var(--line) 0 1px,transparent 1px 7px)}
+.is-empty{background:linear-gradient(var(--line-strong),var(--line-strong)) center bottom .5rem/40% 1px no-repeat}
+.is-medium{--tone:var(--medium)}.is-high{--tone:var(--high)}.is-critical{--tone:var(--critical)}
+:is(.is-low,.is-medium,.is-high,.is-critical){background:color-mix(in srgb,var(--tone) var(--fill),var(--sunk))}
+:is(.is-low,.is-medium,.is-high,.is-critical)::after{content:"";position:absolute;inset:0;background:var(--rubble);clip-path:var(--edge)}
+.is-low{--fill:0%;--edge:polygon(0 0,58% 0,58% 20%,78% 20%,78% 36%,100% 36%,100% 100%,0 100%)}
+.is-medium{--fill:76%;--edge:polygon(0 34%,22% 34%,22% 50%,56% 50%,56% 60%,80% 60%,80% 44%,100% 44%,100% 100%,0 100%)}
+.is-high{--fill:92%;--edge:polygon(0 62%,18% 62%,18% 76%,62% 76%,62% 84%,84% 84%,84% 70%,100% 70%,100% 100%,0 100%)}
+.is-critical{--fill:100%;--edge:polygon(0 88%,14% 88%,14% 95%,86% 95%,86% 90%,100% 90%,100% 100%,0 100%)}
+.block>b{position:absolute;inset:.25rem .3rem auto auto;z-index:1;font-size:var(--t-tiny);line-height:1;font-weight:700}
+.is-critical>b,.is-high>b{inset-inline:0;text-align:center;top:.5rem}
+.block>b{color:var(--ink)}
+.is-low>b{color:var(--text)}
+a.block:hover{outline:2px solid var(--text);outline-offset:-2px}
+i.block{width:1.125rem;height:1.375rem;flex:none}
+i.is-pass{border-top-width:2px}
+.zero .block{opacity:.35}
+.sev{display:flex;align-items:center;gap:var(--s2);font-weight:650;font-size:var(--t-small);line-height:1.375rem;align-self:start}
+
+.wall-section{background:var(--sunk);border-block:1px solid var(--line);padding-block:var(--s6)}
+.wall-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30rem);gap:var(--s4) var(--s6);align-items:end;margin-bottom:var(--s6)}
+.wall-intro p{color:var(--muted)}
+.wall{table-layout:fixed}
+.wall .joint{width:.75rem;border:0!important}
+.wall thead th,.wall thead td{background:var(--sunk)}
+.wall tr>:first-child{width:14rem;padding-right:var(--s4)}
+.wall-areas th{font-size:var(--t-tiny);font-stretch:80%;color:var(--muted);border-bottom:1px solid var(--line-strong);padding-bottom:var(--s1);white-space:nowrap}
+.wall-names th{font-size:.75rem;line-height:1.15;font-stretch:80%;padding:var(--s2) .125rem 0 0;vertical-align:top;height:2.75rem}
+.wall tbody th{vertical-align:bottom;padding-top:var(--s4);line-height:1.3}
+.wall tbody td{vertical-align:bottom;padding:var(--s4) 1px 0;border-bottom:5px solid var(--stone)}
+.domain{font-weight:620;overflow-wrap:anywhere}
+.standing{display:block;color:var(--muted);font-size:var(--t-small);font-variant-numeric:tabular-nums}
+.standing b{color:var(--text)}
+.wall tfoot th,.wall tfoot td{padding:var(--s3) 1px 0;color:var(--muted);font-size:var(--t-small);font-variant-numeric:tabular-nums}
+.wall tfoot td{text-align:center}
+.wall tfoot b{color:var(--text)}
+.wall.few{width:auto}
+.wall.few tr>:first-child{width:18rem}
+.wall.few tbody td:not(.joint),.wall.few .wall-names th:not(:first-child){width:5.5rem}
+
+/* More than ten domains: lower courses, and the headings stay in view */
+.dense thead{position:sticky;top:var(--index-h);z-index:2}
+.dense .block{height:1.875rem}
+.dense tbody th,.dense tbody td{padding-top:var(--s2);border-bottom-width:3px}
+.dense tbody th{font-size:var(--t-small);line-height:1.2}
+.dense .standing{font-size:var(--t-tiny)}
+.dense .block>b{font-size:.6875rem;top:.1875rem}
+.dense :is(.is-critical,.is-high)>b{top:.25rem}
+
+@media (max-width:74rem){
+  .wall-names th{height:6.75rem;vertical-align:bottom;padding:var(--s2) 0 var(--s1)}
+  .wall-names th span:not(.vh){writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:var(--t-tiny)}
+  .wall-names th{text-align:center}
+  .wall .joint{width:.375rem}
+  .wall-areas{display:none}
+  .wall tr>:first-child{width:11.5rem}
+}
+@media (max-width:44rem){
+  .wall-intro{grid-template-columns:minmax(0,1fr);margin-bottom:var(--s5)}
+  /* The domain sits above its own stretch of wall, so every block fits a phone */
+  .wall,.wall.few,.wall thead,.wall tbody,.wall tfoot{display:block;width:100%}
+  .wall tr{display:flex;flex-wrap:wrap}
+  .wall-areas,.wall .joint{display:none!important}
+  .wall tr>:first-child{flex:0 0 100%;width:auto;padding:0}
+  .wall tr>:not(:first-child):not(.joint),.wall.few tr>:not(:first-child):not(.joint){flex:1 1 0;min-width:0;width:auto}
+  .wall-names th{padding-inline:1px;height:auto;display:flex;justify-content:center;align-items:flex-end}
+  .wall tbody tr{margin-top:var(--s4)}
+  .wall tbody td{padding-top:var(--s2)}
+  .standing{display:inline;margin-left:var(--s2)}
+  .block>b{inset-inline:0;text-align:center;font-size:.6875rem;top:.25rem}
+  .is-low>b{display:none}
+}
+@media (forced-colors:active){.block{border:1px solid;forced-color-adjust:none}}

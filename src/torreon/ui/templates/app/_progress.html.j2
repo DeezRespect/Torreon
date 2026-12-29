@@ -1,0 +1,21 @@
+{% from "components/_macros.html.j2" import wall_table %}
+<header class="running"><div class="page">
+  <div>
+  <h1 id="p-head">{{ "Stopping" if job.stopping else "Checking" }} {{ job.targets[0] if job.targets|length == 1 else job.targets|length|plural("domain") }}</h1>
+  <p class="lede" id="p-status" role="status">{% if job.done %}{{ job.done }} of {{ job.targets|length }} finished{% else %}Waiting for the first results{% endif %}{% if job.stopping %}. Waiting for the last answers{% endif %}</p>
+  </div>
+  {% if not job.stopping %}<form method="post" action="/scans/{{ job.id }}/stop"><button class="ghost" type="submit">Stop scan</button></form>{% endif %}
+</div></header>
+<section class="wall-section" id="p-wall"><div class="page">
+  {{ wall_table(scope, rows, check_count, "Results so far") }}
+</div></section>
+<section class="requests"><div class="page split">
+  <div class="aside"><h2>Requests</h2><p id="p-count">{{ job.requests|plural("request") }} so far. This is everything Torreón sends.</p></div>
+  <div id="p-log"><ol class="log">
+  {% for e in events %}
+    <li><span>{{ e.kind }}</span><span class="mono">{{ e.target }}</span><span class="{{ 't-medium' if e.state == 'failed' else '' }}">{% if e.state == "open" %}waiting{% elif e.state == "failed" %}failed{% else %}{{ e.ms }} ms{% endif %}</span></li>
+  {% else %}
+    <li>Nothing sent yet.</li>
+  {% endfor %}
+  </ol></div>
+</div></section>

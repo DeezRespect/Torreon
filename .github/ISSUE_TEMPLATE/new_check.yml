@@ -1,0 +1,23 @@
+name: New check proposal
+description: Propose a new passive check
+labels: [enhancement, check]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be verified?
+      description: Describe the signal and how it is observed passively (which request or DNS lookup).
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Proposed severity when it fails
+      options: [critical, high, medium, low]
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: Related controls or references
+      description: ISO 27001, NIST CSF, CIS, RFCs, OWASP…

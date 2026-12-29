@@ -1,0 +1,76 @@
+{# Shared pieces. "block" is the unit the whole interface is built from. #}
+{% macro mark() %}<svg class="mark" viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M1 1h5v4h3.5V1h5v4H18V1h5v10h-3v16h-6v-7h-4v7H4V11H1z" fill="currentColor"/></svg>{% endmacro %}
+
+{% macro block(state) %}<i class="block is-{{ state }}" aria-hidden="true"></i>{% endmacro %}
+
+{% macro severity(value) %}<span class="sev">{{ block(value) }}<span class="t-{{ value }}">{{ value|capitalize }}</span></span>{% endmacro %}
+
+{% macro wall_cell(cell) %}
+<td role="cell">
+  {%- if cell.anchor -%}
+  <a class="block is-{{ cell.state }}" href="#{{ cell.anchor }}" title="{{ cell.label }}"><b aria-hidden="true">{{ cell.state[0]|upper }}</b><span class="vh">{{ cell.label }}</span></a>
+  {%- else -%}
+  <span class="block is-{{ cell.state }}" title="{{ cell.label }}">{% if cell.state in issue_states %}<b aria-hidden="true">{{ cell.state[0]|upper }}</b>{% endif %}<span class="vh">{{ cell.label }}</span></span>
+  {%- endif -%}
+</td>
+{%- endmacro %}
+
+{% macro wall_rows(rows) %}
+{% for row in rows %}
+<tr role="row"{% if row.busy %} class="busy"{% endif %}>
+  <th role="rowheader" scope="row">
+    {%- if row.anchor %}<a class="domain" href="#{{ row.anchor }}">{{ row.domain }}</a>{% else %}<span class="domain">{{ row.domain }}</span>{% endif %}
+    <span class="standing">{% if row.grade %}Grade <b>{{ row.grade }}</b>, {{ row.score }} of 100{% else %}{{ row.note }}{% endif %}</span>
+  </th>
+  {% for area in row.areas %}
+  <td class="joint" role="presentation" aria-hidden="true"></td>
+  {% for cell in area %}{{ wall_cell(cell) }}{% endfor %}
+  {% endfor %}
+</tr>
+{% endfor %}
+{% endmacro %}
+
+{% macro wall_table(scope, rows, count, caption, affected=none, body_id=none) %}
+<table class="wall{% if count < 8 %} few{% endif %}{% if rows|length > 10 %} dense{% endif %}" role="table">
+  <caption class="vh">{{ caption }}</caption>
+  <thead role="rowgroup">
+    <tr role="row" class="wall-areas">
+      <td class="corner" role="presentation"></td>
+      {% for area in scope %}
+      <td class="joint" role="presentation" aria-hidden="true"></td>
+      <th role="columnheader" scope="colgroup" colspan="{{ area.checks|length }}">{{ area.short }}</th>
+      {% endfor %}
+    </tr>
+    <tr role="row" class="wall-names">
+      <th role="columnheader" scope="col"><span class="vh">Domain</span></th>
+      {% for area in scope %}
+      <td class="joint" role="presentation" aria-hidden="true"></td>
+      {% for c in area.checks %}<th role="columnheader" scope="col" title="{{ c.title }}"><span>{{ short_name(c.id, c.title) }}</span></th>{% endfor %}
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody role="rowgroup"{% if body_id %} id="{{ body_id }}"{% endif %}>
+  {{ wall_rows(rows) }}
+  </tbody>
+  {% if affected and rows|length > 1 %}
+  <tfoot role="rowgroup">
+    <tr role="row">
+      <th role="rowheader" scope="row">Domains with an issue</th>
+      {% for area in scope %}
+      <td class="joint" role="presentation" aria-hidden="true"></td>
+      {% for c in area.checks %}<td role="cell">{% if affected[c.id] %}<b>{{ affected[c.id] }}</b>{% else %}0{% endif %}</td>{% endfor %}
+      {% endfor %}
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+{% endmacro %}
+
+{% macro domain_links(domains, limit=6) %}
+{% for d in domains[:limit] %}<a class="mono" href="#{{ d.anchor }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+{%- if domains|length > limit %} and {{ domains|length - limit }} more{% endif %}
+{% endmacro %}
+
+{% macro controls(groups) %}
+{% for g in groups %}<span class="cgroup">{{ g.framework }}: {% for c in g.controls %}<span class="mono nb">{{ c.ref }}</span> {{ c.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endfor %}
+{% endmacro %}

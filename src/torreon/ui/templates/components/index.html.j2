@@ -1,0 +1,10 @@
+<nav class="index" aria-label="Report sections">
+<ul class="page">
+  <li><a href="#verdict">Verdict</a></li>
+  {% if rows %}<li><a href="#wall">Wall</a></li>{% endif %}
+  {% if plan_major or plan_minor %}<li><a href="#plan">What to fix</a></li>{% endif %}
+  {% if dossiers %}<li><a href="#domains">{{ "Findings" if dossiers|length == 1 else "Domains" }}</a></li>{% endif %}
+  {% if frameworks %}<li><a href="#controls">Controls</a></li>{% endif %}
+  <li><a href="#method">Method</a></li>
+</ul>
+</nav>

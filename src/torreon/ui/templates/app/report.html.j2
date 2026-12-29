@@ -1,0 +1,15 @@
+{% extends "app/base.html.j2" %}
+{% block title %}{{ headline }}, Torreón{% endblock %}
+{% block main %}
+<div class="exports"><div class="page">
+  <p>{% if r.organization %}<b>{{ r.organization }}</b>, {% endif %}<time datetime="{{ r.started_at.isoformat() }}">{{ r.started_at.strftime('%Y-%m-%d, %H:%M') }} UTC</time>. {{ job.targets|length|plural("domain") }} in {{ "%.1f"|format(job.seconds) }} s, {{ job.requests|plural("request") }}.</p>
+  <ul aria-label="Download this report">
+    <li>Download</li>
+    <li><a href="/scans/{{ job.id }}/report.html" download>HTML</a></li>
+    <li><a href="/scans/{{ job.id }}/report.json" download>JSON</a></li>
+    <li><a href="/scans/{{ job.id }}/report.csv" download>CSV</a></li>
+    <li><a href="/scans/{{ job.id }}/report.md" download>Markdown</a></li>
+  </ul>
+</div></div>
+{% include "components/body.html.j2" %}
+{% endblock %}

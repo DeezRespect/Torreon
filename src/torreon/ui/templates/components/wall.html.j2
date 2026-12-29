@@ -1,0 +1,10 @@
+{% from "components/_macros.html.j2" import wall_table %}
+<section id="wall" class="wall-section" aria-labelledby="wall-h">
+<div class="page">
+  <div class="wall-intro">
+    <h2 id="wall-h">{{ "Where the wall is open" if gaps else "No gaps in the wall" }}</h2>
+    <p>{% if rows|length > 1 %}Each row is a domain and each block is a check.{% else %}Each block is a check.{% endif %} A full block is a control in place. A broken block is an issue, and the deeper the break, the more severe it is.{% if rows|length > 1 %} The weakest domain comes first.{% endif %}</p>
+  </div>
+  {{ wall_table(scope, rows, check_count, "Result of every check on every domain", affected) }}
+</div>
+</section>

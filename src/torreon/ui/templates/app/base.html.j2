@@ -1,0 +1,27 @@
+{% from "components/_macros.html.j2" import mark %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{% block title %}Torreón{% endblock %}</title>
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/torreon.css">
+<script src="/assets/app.js" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="appbar"><div class="page">
+  <a class="brand" href="/">{{ mark() }}Torreón</a>
+  <nav aria-label="Torreón"><ul>
+    <li><a href="/"{% if here == "home" %} aria-current="page"{% endif %}>New scan</a></li>
+    <li><a href="/checks"{% if here == "checks" %} aria-current="page"{% endif %}>Checks</a></li>
+  </ul></nav>
+</div></div>
+<main id="main" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

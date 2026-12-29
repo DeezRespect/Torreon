@@ -1,0 +1,37 @@
+{% from "components/_macros.html.j2" import block, mark, severity %}
+<header id="verdict" class="verdict">
+<div class="page">
+  <div class="docline">
+    <p class="brand">{{ mark() }}Torreón</p>
+    <p>Security posture report{% if r.organization %} for <b>{{ r.organization }}</b>{% endif %}</p>
+    <p class="when"><time datetime="{{ r.started_at.isoformat() }}">{{ r.started_at.strftime('%Y-%m-%d, %H:%M') }} UTC</time></p>
+  </div>
+  <div class="verdict-grid{% if not gaps %} alone{% endif %}">
+    <div>
+      <h1>{{ headline }}</h1>
+      {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
+    </div>
+    {% if gaps %}
+    <div class="gaps">
+      <h2>{{ "Most relevant gaps" if gaps|length > 1 else "The gap" }}</h2>
+      <ol>
+      {% for g in gaps %}
+        <li>{{ severity(g.severity.value) }}<div><a href="#{{ g.domains[0].anchor }}">{{ g.title }}</a>
+          <span>{% if g.domains|length == 1 %}{{ g.domains[0].name }}{% else %}{{ g.domains|length }} domains{% endif %}</span></div></li>
+      {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+  </div>
+  {% if rows %}
+  <ul class="tally" aria-label="Results by severity">
+    {% for state, n in tally.issues %}
+    <li{% if not n %} class="zero"{% endif %}>{{ block(state) }}<b>{{ n }}</b> {{ state }}</li>
+    {% endfor %}
+    <li{% if not tally.passed %} class="zero"{% endif %}>{{ block("pass") }}<b>{{ tally.passed }}</b> passed</li>
+    {% if tally.unknown %}<li>{{ block("unknown") }}<b>{{ tally.unknown }}</b> not checked</li>{% endif %}
+    {% if tally.empty %}<li>{{ block("empty") }}<b>{{ tally.empty }}</b> nothing to check</li>{% endif %}
+  </ul>
+  {% endif %}
+</div>
+</header>

@@ -1,0 +1,36 @@
+{% from "components/_macros.html.j2" import block, domain_links, severity %}
+<section id="plan" class="plan" aria-labelledby="plan-h">
+<div class="page split">
+  <div class="aside">
+    <h2 id="plan-h">What to fix, in order</h2>
+    <p>One entry per fix, most severe first. Fixes that cover more domains come before those that cover fewer.</p>
+  </div>
+  <div>
+    {% if plan_major %}
+    <ol class="fixes">
+    {% for g in plan_major %}
+      <li>
+        {{ severity(g.severity.value) }}
+        <div>
+          <h3>{{ g.title }}</h3>
+          <p>{{ g.fix }}</p>
+          <p class="on">{{ domain_links(g.domains) }}</p>
+        </div>
+      </li>
+    {% endfor %}
+    </ol>
+    {% endif %}
+    {% if plan_minor %}
+    <table class="sheet small-fixes">
+      <caption>{{ block("low") }}{{ plan_minor|length|plural("low-severity fix") if plan_minor|length == 1 else plan_minor|length ~ " low-severity fixes" }}</caption>
+      <thead><tr><th scope="col">Issue</th><th scope="col">Fix</th><th scope="col">Domains</th></tr></thead>
+      <tbody>
+      {% for g in plan_minor %}
+        <tr><th scope="row">{{ g.title }}</th><td data-l="Fix">{{ g.fix }}</td><td data-l="Domains">{{ domain_links(g.domains, 3) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+</section>

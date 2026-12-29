@@ -1,0 +1,25 @@
+<section id="controls" class="register" aria-labelledby="controls-h">
+<div class="page">
+  <div class="wall-intro">
+    <h2 id="controls-h">Control register</h2>
+    <p>How the results line up with the frameworks an auditor would cite. Passing checks support a control. They do not prove that it is fully implemented.</p>
+  </div>
+  {% for fw in frameworks %}
+  <table class="sheet">
+    <caption>{{ fw.name }}</caption>
+    <thead><tr><th scope="col">Control</th><th scope="col" class="n">Issues</th><th scope="col" class="n">Domains affected</th><th scope="col" class="n">Checks passed</th><th scope="col">Checks with issues</th></tr></thead>
+    <tbody>
+    {% for row in fw.rows %}
+      <tr{% if not row.issues %} class="quiet"{% endif %}>
+        <th scope="row"><span class="mono">{{ row.control.ref }}</span><span>{{ row.control.name }}</span></th>
+        <td class="n" data-l="Issues">{% if row.worst %}<b class="t-{{ row.worst }}">{{ row.issues }}</b>{% else %}0{% endif %}</td>
+        <td class="n" data-l="Domains affected">{{ row.domains }}</td>
+        <td class="n" data-l="Checks passed">{{ row.passed }}</td>
+        <td class="mono" data-l="Checks with issues">{% for c in row.checks %}<span class="nb">{{ c }}</span>{% if not loop.last %}, {% endif %}{% else %}None{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</div>
+</section>

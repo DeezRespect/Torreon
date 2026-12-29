@@ -1,0 +1,79 @@
+{% from "components/_macros.html.j2" import block, controls, severity, wall_cell %}
+<article id="{{ v.anchor }}" class="dossier" aria-labelledby="{{ v.anchor }}-h">
+<div class="page split">
+  <div class="rail">
+    <div class="rail-in">
+      <h3 id="{{ v.anchor }}-h">{{ v.d.domain }}</h3>
+      {% if v.row.grade %}
+      <p class="grade"><b>{{ v.row.grade }}</b><span class="vh">grade, </span><span>{{ v.row.score }} <small>of 100</small></span></p>
+      <table class="ledger">
+        <caption>How the score was reached</caption>
+        <tbody>
+          <tr><th scope="row">Start</th><td>100</td></tr>
+          {% for l in v.ledger.lines %}
+          <tr><th scope="row">{{ l.count }} {{ l.severity }}, {{ l.each }} each</th><td>−{{ l.points }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th scope="row">Score</th><td>{{ v.row.score }}</td></tr></tfoot>
+      </table>
+      {% for n in v.ledger.notes %}<p class="note">{{ n }}</p>{% endfor %}
+      {% else %}
+      <p class="ungraded">No grade</p>
+      <p class="note">{{ v.no_answer or "No check returned a result." }}</p>
+      {% endif %}
+      {% if v.d.duration_ms %}<p class="note">Checked in {{ "%.1f"|format(v.d.duration_ms / 1000) }} s.</p>{% endif %}
+      {% if dossiers|length > 1 %}<p class="note back"><a href="#wall">Back to the wall</a></p>{% endif %}
+    </div>
+  </div>
+  <div class="file">
+    {% if dossiers|length > 1 %}
+    <table class="strip" role="presentation"><tr>{% for area in v.row.areas %}{% if not loop.first %}<td class="joint"></td>{% endif %}{% for cell in area %}{{ wall_cell(cell) }}{% endfor %}{% endfor %}</tr></table>
+    {% endif %}
+    {% if v.errors %}
+    <details class="failed"{% if v.no_answer %} open{% endif %}>
+      <summary>{{ v.d.errors|length|plural("request") }} failed</summary>
+      <ul>{% for e in v.errors %}<li class="mono">{{ e }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {% if not v.d.issues and v.passed %}
+    <p class="clean">No issues found. {{ "The check that ran" if v.passed|length == 1 else "All " ~ v.passed|length ~ " results" }} passed.</p>
+    {% endif %}
+    {% for rec in v.major %}{% set f = rec.f %}
+    <section class="record"{% if rec.anchor %} id="{{ rec.anchor }}"{% endif %}>
+      {{ severity(f.severity.value) }}
+      <div>
+        <header><h4>{{ f.title }}</h4><span class="mono id">{{ f.check_id }}</span></header>
+        <dl>
+          <div class="evidence"><dt>Evidence</dt><dd class="mono">{{ f.evidence }}</dd></div>
+          <div><dt>Why it matters</dt><dd>{{ rec.why }}</dd></div>
+          <div><dt>Recommended action</dt><dd>{{ f.recommendation }}</dd></div>
+          <div class="fine"><dt>Check</dt><dd>{{ rec.check }}</dd></div>
+          <div class="fine"><dt>Controls</dt><dd>{{ controls(rec.controls) }}</dd></div>
+        </dl>
+      </div>
+    </section>
+    {% endfor %}
+    {% if v.minor %}
+    <table class="sheet minor">
+      <caption>{{ block("low") }}{{ v.minor|length|plural("low-severity issue") }}</caption>
+      <thead><tr><th scope="col">Issue and why it matters</th><th scope="col">Evidence</th><th scope="col">Recommended action</th></tr></thead>
+      <tbody>
+      {% for rec in v.minor %}{% set f = rec.f %}
+        <tr{% if rec.anchor %} id="{{ rec.anchor }}"{% endif %}>
+          <th scope="row">{{ f.title }}<span class="why">{{ rec.why }}</span></th>
+          <td class="mono" data-l="Evidence">{{ f.evidence }}</td>
+          <td data-l="Recommended action">{{ f.recommendation }}<span class="id">{{ f.check_id }}. {% for g in rec.controls %}{{ g.framework }} {% for c in g.controls %}{{ c.ref }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not loop.last %}; {% endif %}{% endfor %}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    {% if v.passed %}
+    <details class="held"{% if not v.d.issues %} open{% endif %}>
+      <summary>{{ block("pass") }}{{ v.passed|length|plural("control") }} in place</summary>
+      <dl>{% for f in v.passed %}<div><dt>{{ f.title }}<span class="mono id">{{ f.check_id }}</span></dt><dd class="mono">{{ f.evidence }}</dd></div>{% endfor %}</dl>
+    </details>
+    {% endif %}
+  </div>
+</div>
+</article>

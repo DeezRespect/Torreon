@@ -1,0 +1,119 @@
+{% from "components/_macros.html.j2" import controls, mark, severity, wall_table %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Torreón: see your domains the way an outsider does</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ site_url }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Torreón: see your domains the way an outsider does">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ site_url }}">
+<meta property="og:image" content="{{ site_url }}img/social.png">
+<meta property="og:image:alt" content="Torreón, with a wall of security checks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<style>
+{{ css }}
+{{ site_css }}
+</style>
+</head>
+<body class="site">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="sitebar"><div class="page">
+  <a class="brand" href="./">{{ mark() }}Torreón</a>
+  <nav aria-label="Torreón"><ul>
+    <li><a href="#install">Install</a></li>
+    <li><a href="sample/report.html">Sample report</a></li>
+    <li><a href="{{ repo_url }}">GitHub</a></li>
+  </ul></nav>
+</div></header>
+<main id="main">
+<section class="opening"><div class="page">
+  <h1>See your domains the way an outsider does</h1>
+  <div>
+    <p class="lede">Torreón checks the security settings that any visitor can see on a website, shows what is missing and says what to fix first. It is free, open source and runs on your computer.</p>
+    <p class="go"><a class="button" href="sample/report.html">Open a sample report</a> <a href="{{ repo_url }}">View the code on GitHub</a></p>
+  </div>
+</div></section>
+
+<section class="wall-section" aria-labelledby="wall-h"><div class="page">
+  <div class="wall-intro">
+    <h2 id="wall-h">Every check is a block</h2>
+    <p>A full block is a control in place. A broken one is an issue, and the deeper the break, the more severe it is. Hatched blocks could not be checked. These four domains are invented.</p>
+  </div>
+  {{ wall_table(scope, rows, check_count, "Demo result: every check on four invented domains") }}
+</div></section>
+
+<section class="band" aria-labelledby="finding-h"><div class="page split">
+  <div class="aside">
+    <h2 id="finding-h">Evidence first, then the fix</h2>
+    <p>Each issue shows what was seen, why it matters and what to do about it. The references to ISO 27001, NIST CSF and CIS Controls help whoever has to report it.</p>
+  </div>
+  <div class="record specimen">
+    {{ severity(rec.f.severity.value) }}
+    <div>
+      <header><h3>{{ rec.f.title }}</h3><span class="mono id">{{ rec.f.check_id }}</span></header>
+      <dl>
+        <div class="evidence"><dt>Evidence</dt><dd class="mono">{{ rec.f.evidence }}</dd></div>
+        <div><dt>Why it matters</dt><dd>{{ rec.why }}</dd></div>
+        <div><dt>Recommended action</dt><dd>{{ rec.f.recommendation }}</dd></div>
+        <div class="fine"><dt>Controls</dt><dd>{{ controls(rec.controls) }}</dd></div>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="use-h"><div class="page">
+  <div class="wall-intro">
+    <h2 id="use-h">In the browser or in the terminal</h2>
+    <p>The local app shows each request while the scan runs. The command line fits scripts and CI. Both produce the same report in HTML, JSON, CSV and Markdown.</p>
+  </div>
+  <div class="views">
+    <img src="img/app-progress.png" width="1360" height="900" loading="lazy" alt="The app during a scan of four demo domains: two rows of the wall are finished and two are waiting">
+    <img src="img/cli.png" width="{{ cli_size[0] }}" height="{{ cli_size[1] }}" loading="lazy" alt="The same demo domains in the terminal, one row of blocks each, with grade and score">
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="checks-h"><div class="page split">
+  <div class="aside">
+    <h2 id="checks-h">{{ check_count }} checks, all passive</h2>
+    <p>Torreón only makes requests that a browser or a mail server would make.</p>
+  </div>
+  <dl class="areas">
+  {% for a in scope %}
+    <div><dt>{{ a.name }}</dt><dd>{% for c in a.checks %}{{ c.title }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
+  {% endfor %}
+  </dl>
+</div></section>
+
+<section id="install" class="band" aria-labelledby="install-h"><div class="page split">
+  <div class="aside">
+    <h2 id="install-h">Install it</h2>
+    <p>You need Python 3.10 or newer and Git. Only scan domains you own or have permission to review.</p>
+  </div>
+  <div class="steps">
+    <pre class="mono"><code>pip install git+{{ repo_url }}
+python -m torreon serve</code></pre>
+    <p>The second command opens the app in your browser. To stay in the terminal, use <code>python -m torreon scan yourdomain.com</code>.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="limits-h"><div class="page split">
+  <div class="aside"><h2 id="limits-h">What it will not tell you</h2></div>
+  <ul class="limits">
+    <li><b>Whether a site is secure.</b> A good grade means these {{ check_count }} checks went well, nothing more.</li>
+    <li><b>What a penetration test would find.</b> It does not scan ports, send payloads or log in.</li>
+    <li><b>What happens behind the home page.</b> Other pages, source code and internal systems are out of sight.</li>
+  </ul>
+</div></section>
+</main>
+<footer class="sitefoot"><div class="page">
+  <p>Made by <a href="https://deezrespect.github.io">Joaquín Hernández</a>. <a href="{{ repo_url }}/blob/main/LICENSE">MIT license</a>.</p>
+  <p><a href="{{ repo_url }}/issues">Report a problem or suggest a check</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "app/base.html.j2" %}
+{% from "components/_macros.html.j2" import controls %}
+{% block title %}Checks, Torreón{% endblock %}
+{% block main %}
+<header class="running"><div class="page">
+  <h1>What Torreón checks</h1>
+  <p class="lede">{{ count }} checks in {{ catalog|length }} areas. All of them read public information.</p>
+</div></header>
+{% for group in catalog %}
+<section class="area" aria-labelledby="area-{{ group.area.key }}"><div class="page split">
+  <h2 id="area-{{ group.area.key }}">{{ group.area.name }}</h2>
+  <dl>
+  {% for c in group.checks %}
+    <div><dt>{{ c.spec.title }}<span class="mono id">{{ c.spec.id }}</span></dt><dd>{{ c.spec.description }}</dd><dd class="hint">Why it matters: {{ c.why[0]|lower if not c.why[:3].isupper() else c.why[0] }}{{ c.why[1:] }}</dd></div>
+  {% endfor %}
+  </dl>
+</div></section>
+{% endfor %}
+{% endblock %}
