@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from torreon.i18n import Msg
 from torreon.net import HTTPResponse, TLSInfo, TransportError
 
 NOW = datetime.now(timezone.utc)
@@ -59,7 +60,7 @@ class FakeTransport:
         self.calls.append(f"get:{url}")
         page = self.pages.get(url)
         if page is None:
-            raise TransportError(f"GET {url} failed: unreachable")
+            raise TransportError(Msg("GET {target} failed: {reason}", target=url, reason=Msg("timed out")))
         if isinstance(page, Exception):
             raise page
         return page

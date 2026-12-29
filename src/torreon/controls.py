@@ -1,4 +1,4 @@
-"""Mapping of Torreón checks to recognised control frameworks.
+"""Mapping of Torreon checks to recognised control frameworks.
 
 References:
     * ISO/IEC 27001:2022, Annex A
@@ -13,6 +13,7 @@ certification statement.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 
 
@@ -54,5 +55,73 @@ DISCLOSURE = ("ISO-A.8.9", "ISO-A.8.12", "CSF-PR.PS-01")
 GOVERNANCE = ("ISO-A.6.8", "CSF-ID.RA-08")
 
 
-def describe(keys: tuple[str, ...]) -> list[Control]:
-    return [CATALOG[k] for k in keys]
+# --- National regulations, added on request ------------------------------------
+#
+# Each entry was read in the official text. ``docs/normas-argentinas.md`` says what
+# each point asks for, where to read it and why the check relates to it. Names stay in Spanish because that is how
+# the regulation is cited.
+
+BCRA = "BCRA"
+DA641 = "DA 641/2021"
+
+FRAMEWORK_NOTES = {
+    BCRA: "Requisitos mínimos para la gestión y control de los riesgos de tecnología y seguridad de la información, "
+    "texto ordenado por Comunicación “A” 8401 (vigencia 06/02/2026)",
+    DA641: "Requisitos mínimos de seguridad de la información para los organismos del Sector Público Nacional, Anexo I",
+}
+
+NORMS: dict[str, dict[str, Control]] = {
+    "ar": {
+        "BCRA-5.3": Control(BCRA, "5.3", "Normas y procedimientos: configuraciones seguras"),
+        "BCRA-5.7.4": Control(BCRA, "5.7.4", "Controles sobre la información: cifrado en tránsito"),
+        "BCRA-5.8.2": Control(BCRA, "5.8.2", "Gestión de amenazas y vulnerabilidades"),
+        "DA641-6": Control(DA641, "Directriz 6", "Uso de herramientas criptográficas"),
+        "DA641-8": Control(DA641, "Directriz 8", "Seguridad operativa"),
+        "DA641-9": Control(DA641, "Directriz 9", "Seguridad en las comunicaciones"),
+        "DA641-10": Control(DA641, "Directriz 10", "Adquisición, desarrollo y mantenimiento de sistemas de información"),
+    }
+}
+
+_CERTIFICATE = ("BCRA-5.7.4", "DA641-6")
+_IN_TRANSIT = ("BCRA-5.7.4", "DA641-9")
+_WEB_APP = ("BCRA-5.3", "DA641-10")
+_MAIL = ("BCRA-5.3", "DA641-9")
+
+NORM_CHECKS: dict[str, dict[str, tuple[str, ...]]] = {
+    "ar": {
+        "TRN-001": _CERTIFICATE,
+        "TRN-002": _CERTIFICATE,
+        "TRN-003": _CERTIFICATE,
+        "TRN-004": _IN_TRANSIT,
+        "TRN-005": _IN_TRANSIT,
+        "HDR-001": _WEB_APP,
+        "HDR-002": _WEB_APP,
+        "HDR-003": _WEB_APP,
+        "HDR-004": _WEB_APP,
+        "HDR-005": _WEB_APP,
+        "CKE-001": _WEB_APP,
+        "DSC-001": ("BCRA-5.8.2", "DA641-8"),
+        "EML-001": _MAIL,
+        "EML-002": _MAIL,
+        "EML-003": _MAIL,
+        "GOV-001": ("BCRA-5.8.2", "DA641-8"),
+    }
+}
+
+
+def catalog(norms: Collection[str] = ()) -> dict[str, Control]:
+    """Every control that can be cited, with the chosen national regulations."""
+    out = dict(CATALOG)
+    for n in sorted(norms):
+        out.update(NORMS[n])
+    return out
+
+
+def keys_for(check_id: str, controls: tuple[str, ...], norms: Collection[str] = ()) -> tuple[str, ...]:
+    extra = tuple(k for n in sorted(norms) for k in NORM_CHECKS[n].get(check_id, ()))
+    return controls + extra
+
+
+def describe(check_id: str, controls: tuple[str, ...], norms: Collection[str] = ()) -> list[Control]:
+    known = catalog(norms)
+    return [known[k] for k in keys_for(check_id, controls, norms)]

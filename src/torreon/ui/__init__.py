@@ -1,4 +1,4 @@
-"""Torreón's visual layer: one set of templates and styles for the report and the app."""
+"""Torreon's visual layer: one set of templates and styles for the report and the app."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from typing import Any
 from jinja2 import Environment, PackageLoader, StrictUndefined
 from markupsafe import Markup
 
-from .explain import short_name
-from .view import ISSUE_STATES, plural
+from .. import i18n
+from .view import ISSUE_STATES, counted_state, plural_domains, short_issue, short_name, state_name
 
 FONT_FACES = (
     ("Archivo", "archivo.woff2", "font-weight:400 750;font-stretch:75% 100%"),
@@ -57,8 +57,19 @@ def environment() -> Environment:
         lstrip_blocks=True,
         undefined=StrictUndefined,
     )
-    env.filters["plural"] = plural
-    env.globals.update(short_name=short_name, issue_states=ISSUE_STATES)
+    env.filters.update(translate=i18n.html, short_issue=short_issue)
+    env.globals.update(
+        _=i18n.html,
+        _n=i18n.html_n,
+        language=i18n.current,
+        languages=i18n.LANGUAGES,
+        issue_states=ISSUE_STATES,
+        plural_domains=plural_domains,
+        short_name=short_name,
+        counted_state=counted_state,
+        state_name=state_name,
+        markup=Markup,
+    )
     return env
 
 

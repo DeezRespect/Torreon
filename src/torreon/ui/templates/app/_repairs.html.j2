@@ -1,0 +1,13 @@
+{% from "components/_macros.html.j2" import block, wall_table %}
+<section class="wall-section"><div class="page">
+  <div class="outcome">
+    <p class="score">{% if after != before %}<span class="was">{{ before }}</span> {% endif %}<b>{{ after }}</b> <span>{{ _("average score") }}</span></p>
+    <ul>
+    {% for c in scenarios %}
+      <li{% if not c.after %} class="done"{% endif %}>{{ block(c.state) }}<span>{{ _(c.s.title) }}</span> <span class="hint">{% if not c.after %}{{ _("stopped") }}{% elif c.after < c.before %}{{ _("open on {after} of {before} domains", after=c.after, before=c.before) }}{% else %}{{ _n(c.after, "open on {n} domain", "open on {n} domains") }}{% endif %}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {{ wall_table(scope, rows, check_count, _("The wall after the chosen repairs")) }}
+  <p class="note">{{ _("A projection with the same scoring rules. It assumes that each fix is done as recommended and that nothing new shows up.") }}</p>
+</div></section>

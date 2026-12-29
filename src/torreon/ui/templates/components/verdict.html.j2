@@ -2,8 +2,8 @@
 <header id="verdict" class="verdict">
 <div class="page">
   <div class="docline">
-    <p class="brand">{{ mark() }}Torreón</p>
-    <p>Security posture report{% if r.organization %} for <b>{{ r.organization }}</b>{% endif %}</p>
+    <p class="brand">{{ mark() }}Torreon</p>
+    <p>{% if r.organization %}{{ _("Security posture report for {name}", name=markup("<b>%s</b>")|format(r.organization)) }}{% else %}{{ _("Security posture report") }}{% endif %}</p>
     <p class="when"><time datetime="{{ r.started_at.isoformat() }}">{{ r.started_at.strftime('%Y-%m-%d, %H:%M') }} UTC</time></p>
   </div>
   <div class="verdict-grid{% if not gaps %} alone{% endif %}">
@@ -13,24 +13,25 @@
     </div>
     {% if gaps %}
     <div class="gaps">
-      <h2>{{ "Most relevant gaps" if gaps|length > 1 else "The gap" }}</h2>
+      <h2>{{ _("Most relevant gaps") if gaps|length > 1 else _("The gap") }}</h2>
       <ol>
       {% for g in gaps %}
-        <li>{{ severity(g.severity.value) }}<div><a href="#{{ g.domains[0].anchor }}">{{ g.title }}</a>
-          <span>{% if g.domains|length == 1 %}{{ g.domains[0].name }}{% else %}{{ g.domains|length }} domains{% endif %}</span></div></li>
+        <li>{{ severity(g.severity.value) }}<div><a href="#{{ g.domains[0].anchor }}">{{ _(g.title) }}</a>
+          <span>{{ g.domains[0].name if g.domains|length == 1 else plural_domains(g.domains|length) }}</span></div></li>
       {% endfor %}
       </ol>
     </div>
     {% endif %}
   </div>
   {% if rows %}
-  <ul class="tally" aria-label="Results by severity">
+  <ul class="tally" aria-label="{{ _('Results by severity') }}">
     {% for state, n in tally.issues %}
-    <li{% if not n %} class="zero"{% endif %}>{{ block(state) }}<b>{{ n }}</b> {{ state }}</li>
+    <li{% if not n %} class="zero"{% endif %}>{{ block(state) }}<b>{{ n }}</b> {{ counted_state(state, n) }}</li>
     {% endfor %}
-    <li{% if not tally.passed %} class="zero"{% endif %}>{{ block("pass") }}<b>{{ tally.passed }}</b> passed</li>
-    {% if tally.unknown %}<li>{{ block("unknown") }}<b>{{ tally.unknown }}</b> not checked</li>{% endif %}
-    {% if tally.empty %}<li>{{ block("empty") }}<b>{{ tally.empty }}</b> nothing to check</li>{% endif %}
+    {% if tally.accepted %}<li><i class="block is-medium accepted" aria-hidden="true"></i><b>{{ tally.accepted }}</b> {{ _("accepted risk") if tally.accepted == 1 else _("accepted risks") }}</li>{% endif %}
+    <li{% if not tally.passed %} class="zero"{% endif %}>{{ block("pass") }}<b>{{ tally.passed }}</b> {{ _("passed") }}</li>
+    {% if tally.unknown %}<li>{{ block("unknown") }}<b>{{ tally.unknown }}</b> {{ _("not checked") }}</li>{% endif %}
+    {% if tally.empty %}<li>{{ block("empty") }}<b>{{ tally.empty }}</b> {{ _("nothing to check") }}</li>{% endif %}
   </ul>
   {% endif %}
 </div>

@@ -1,10 +1,9 @@
 {% extends "app/base.html.j2" %}
-{% from "components/_macros.html.j2" import wall_table %}
-{% block title %}{{ job.done }} of {{ job.targets|length }} checked, Torreón{% endblock %}
+{% block title %}{{ _("{done} of {total} finished", done=job.done, total=job.targets|length) }}, Torreon{% endblock %}
 {% block head %}<noscript><meta http-equiv="refresh" content="2"></noscript>{% endblock %}
 {% block main %}
 <div id="progress" data-progress="/scans/{{ job.id }}/progress">
 {% include "app/_progress.html.j2" %}
 </div>
-<p id="lost" class="page lost" role="alert" hidden>Torreón stopped answering. Check that it is still running in the terminal. This page keeps trying.</p>
+<p id="lost" class="page lost" role="alert" hidden>{{ _("Torreon stopped answering. Check that it is still running in the terminal. This page keeps trying.") }}</p>
 {% endblock %}

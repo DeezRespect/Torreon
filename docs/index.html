@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Torreón: see your domains the way an outsider does</title>
+<title>Torreon: see your domains the way an outsider does</title>
 <meta name="description" content="A free, open-source tool that checks the security settings any visitor can see on a website and says what to fix first.">
-<link rel="canonical" href="https://deezrespect.github.io/torreon/">
+<link rel="canonical" href="https://deezrespect.github.io/Torreon/">
+<link rel="alternate" hreflang="en" href="https://deezrespect.github.io/Torreon/">
+<link rel="alternate" hreflang="es" href="https://deezrespect.github.io/Torreon/es/">
+<link rel="alternate" hreflang="x-default" href="https://deezrespect.github.io/Torreon/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Torreón: see your domains the way an outsider does">
+<meta property="og:title" content="Torreon: see your domains the way an outsider does">
 <meta property="og:description" content="A free, open-source tool that checks the security settings any visitor can see on a website and says what to fix first.">
-<meta property="og:url" content="https://deezrespect.github.io/torreon/">
-<meta property="og:image" content="https://deezrespect.github.io/torreon/img/social.png">
-<meta property="og:image:alt" content="Torreón, with a wall of security checks">
+<meta property="og:url" content="https://deezrespect.github.io/Torreon/">
+<meta property="og:image" content="https://deezrespect.github.io/Torreon/img/social.png">
+<meta property="og:image:alt" content="Torreon, with a wall of security checks">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <style>
@@ -108,13 +111,19 @@ summary .block{display:inline-block;vertical-align:-.2em;margin-inline:var(--s1)
 .is-medium{--fill:76%;--edge:polygon(0 34%,22% 34%,22% 50%,56% 50%,56% 60%,80% 60%,80% 44%,100% 44%,100% 100%,0 100%)}
 .is-high{--fill:92%;--edge:polygon(0 62%,18% 62%,18% 76%,62% 76%,62% 84%,84% 84%,84% 70%,100% 70%,100% 100%,0 100%)}
 .is-critical{--fill:100%;--edge:polygon(0 88%,14% 88%,14% 95%,86% 95%,86% 90%,100% 90%,100% 100%,0 100%)}
+/* Stone laid in the simulator: new, so greener than the rest of the wall */
+.is-fixed{background:color-mix(in srgb,var(--ok) 42%,var(--sunk));border-top:3px solid var(--ok)}
+/* An accepted risk is still a hole. Someone put boards across it. */
+.accepted::before{content:"";position:absolute;z-index:1;inset:44% 0 14%;background:linear-gradient(var(--muted) 0 34%,transparent 34% 66%,var(--muted) 66%)}
+/* Something that was not there, or not this bad, in the scan it is compared with */
+.fresh{box-shadow:0 0 0 2px var(--text);z-index:1}
 .block>b{position:absolute;inset:.25rem .3rem auto auto;z-index:1;font-size:var(--t-tiny);line-height:1;font-weight:700}
 .is-critical>b,.is-high>b{inset-inline:0;text-align:center;top:.5rem}
 .block>b{color:var(--ink)}
 .is-low>b{color:var(--text)}
 a.block:hover{outline:2px solid var(--text);outline-offset:-2px}
 i.block{width:1.125rem;height:1.375rem;flex:none}
-i.is-pass{border-top-width:2px}
+i.is-pass,i.is-fixed{border-top-width:2px}
 .zero .block{opacity:.35}
 .sev{display:flex;align-items:center;gap:var(--s2);font-weight:650;font-size:var(--t-small);line-height:1.375rem;align-self:start}
 
@@ -196,15 +205,68 @@ i.is-pass{border-top-width:2px}
 .index a:hover{color:var(--text);text-decoration:underline}
 .index+.wall-section{border-top:0}
 
+/* Two scans side by side */
+.changes{padding-block:var(--s7);border-bottom:1px solid var(--line-strong)}
+.trend{font-size:var(--t-lead);max-width:46ch;margin-bottom:var(--s5)}
+.evolution th:first-child{width:18%}
+.evolution th:nth-child(2){width:30%}
+.evolution .n{padding-right:var(--s3)}
+.course svg{display:inline-block;width:calc(100% - 3.5rem);height:.875rem;vertical-align:-.0625rem;margin-right:var(--s3)}
+.course .ground{fill:var(--sunk)}
+.course .stones{fill:var(--stone)}
+.evolution tbody tr:last-child .stones{fill:var(--ok)}
+.evolution tbody tr:last-child .course b{font-size:var(--t-lead)}
+.turned{margin-top:var(--s5);display:grid;gap:var(--s3)}
+.turned li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2);line-height:1.375rem}
+.turned .id{display:block;font-size:var(--t-small);overflow-wrap:anywhere}
+.group{margin-top:var(--s6)}
+.group h3{display:flex;align-items:center;gap:var(--s3);font:640 var(--t-title)/1.2 var(--sans);letter-spacing:0}
+.group .note{margin-top:var(--s1)}
+.group .sheet{margin-top:var(--s3)}
+.group details{margin-top:var(--s4)}
+.deltas th:first-child{width:34%}
+.deltas td .mono{font-size:var(--t-tiny);line-height:1.6;display:block}
+.deltas td>span:first-child:not(.mono){font-weight:620}
+.deltas .was{color:var(--muted)}
+.group+.moves{margin-top:var(--s6)}
+
+/* What the issues allow together, and where to cut it */
+.today{padding-block:var(--s7)}
+.today+.plan{border-top:1px solid var(--line-strong)}
+.case{padding-block:var(--s5) var(--s6);border-top:1px solid var(--line)}
+.case:first-child{padding-top:0;border-top:0}
+.case h3{font-size:1.75rem}
+.case>p:not(.note){margin-top:var(--s2);max-width:64ch}
+.case .sheet{margin-top:var(--s4)}
+.case .sheet th:first-child{width:30%}
+.case .sheet th:last-child{width:26%}
+.case tbody th{overflow-wrap:anywhere}
+.links{display:grid;gap:var(--s2)}
+.links li,.shut li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2);align-items:start;line-height:1.375rem}
+.shut{border-top:1px solid var(--line-strong);padding-top:var(--s5)}
+.shut:first-child{border-top:0;padding-top:0}
+.shut h3{font:640 var(--t-lead)/1.3 var(--sans);letter-spacing:0;margin-bottom:var(--s4)}
+.shut ul{display:grid;gap:var(--s3)}
+.shut .id{display:block;font-size:var(--t-small)}
+.case .note,.moves+.note{max-width:68ch}
+
 .plan{padding-block:var(--s7)}
-.plan .aside{position:sticky;top:calc(var(--index-h) + var(--s5));align-self:start}
+.plan .aside,.today .aside,.changes .aside{position:sticky;top:calc(var(--index-h) + var(--s5));align-self:start}
 .fixes>li{display:grid;grid-template-columns:5.75rem minmax(0,1fr);gap:var(--s2) var(--s5);padding-block:var(--s4);border-top:1px solid var(--line)}
 .fixes>li:first-child{padding-top:0;border-top:0}
 .fixes h3{font:640 var(--t-lead)/1.3 var(--sans);letter-spacing:0}
 .fixes p{max-width:64ch}
 .fixes .on{color:var(--muted);font-size:var(--t-small);margin-top:var(--s1)}
 .fixes+.small-fixes{margin-top:var(--s6)}
+.fixes+.moves,.small-fixes+.moves{margin-top:var(--s6)}
+.moves th:first-child{width:34%}
+.moves td b{display:inline-block;min-width:1.25rem;font-size:var(--t-lead)}
 .small-fixes th:first-child{width:32%}.small-fixes th:last-child{width:28%}
+
+.accepted-risks{border-top:1px solid var(--line-strong);padding-block:var(--s6) var(--s7)}
+.accepted-risks th:first-child,.accepted-risks th:nth-child(2){width:22%}.accepted-risks th:nth-child(3){width:28%}
+.accepted-note{margin-top:var(--s3);padding-left:var(--s4);border-left:3px double var(--line-strong);color:var(--muted);max-width:64ch}
+.minor .accepted-note{font-size:var(--t-tiny);font-weight:400;padding-left:var(--s3)}
 
 /* A dossier per domain: the arithmetic stays beside the findings */
 .dossiers>h2{padding-block:var(--s6)}
@@ -251,6 +313,7 @@ i.is-pass{border-top-width:2px}
 .held dl{margin-top:var(--s4);font-size:var(--t-small)}
 .held dl>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 var(--s5);border-top:1px solid var(--line);padding-block:var(--s2)}
 .held dt{display:flex;justify-content:space-between;gap:var(--s4);align-items:baseline}
+.held dt .id{flex:none}
 .held dd{color:var(--muted);font-size:var(--t-tiny);line-height:1.75}
 .failed{margin-bottom:var(--s4);border-bottom:1px solid var(--line)}
 .failed ul{margin-top:var(--s3);display:grid;gap:var(--s2)}
@@ -261,7 +324,9 @@ i.is-pass{border-top-width:2px}
 .register th,.register td{vertical-align:baseline}
 .register th:first-child{width:44%}
 .register tbody th{display:table-cell;font-weight:400}
-.register tbody th .mono{display:inline-block;width:6rem}
+.register tbody th{padding-left:7.25rem;text-indent:-7.25rem}
+.register tbody th .mono{display:inline-block;width:7.25rem;text-indent:0}
+.register caption .why{font-size:var(--t-small);max-width:90ch}
 .register .n{padding-right:var(--s6)}
 .quiet th,.quiet td{color:var(--muted)}
 
@@ -281,15 +346,16 @@ i.is-pass{border-top-width:2px}
   .docline>:nth-child(2){grid-row:2;grid-column:1/-1}
   .verdict-grid,.method-grid{grid-template-columns:minmax(0,1fr)}
   .verdict-grid{padding-top:var(--s6)}
-  .plan .aside{position:static}
+  .plan .aside,.today .aside,.changes .aside{position:static}
   .rail-in{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s6)}
   .rail h3,.rail .note{grid-column:1/-1}
   .back{display:none}
 }
 @media (max-width:44rem){
+  .sheet tr>*{width:auto!important}
   .record,.fixes>li{grid-template-columns:minmax(0,1fr)}
   .record dl,.held dl>div{grid-template-columns:minmax(0,1fr)}
-  .register tbody th{display:block}
+  .register tbody th{display:block;padding-left:0;text-indent:0}
   .register .n{padding-right:0}
   .tally{gap:var(--s2) var(--s5)}
   .strip .joint{display:none}
@@ -305,6 +371,8 @@ i.is-pass{border-top-width:2px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html{font-size:12px}
   .index,.skip,.back,.appbar,.exports{display:none}
+  .case h3{font-size:1.25rem}
+  .group h3,.group .note,.sheet thead{break-after:avoid}
   .split{grid-template-columns:minmax(0,var(--rail)) minmax(0,1fr)}
   .docline{grid-template-columns:var(--rail) minmax(0,1fr) auto}
   .docline>:nth-child(2){grid-row:auto;grid-column:auto}
@@ -314,11 +382,13 @@ i.is-pass{border-top-width:2px}
   .wall thead th,.wall thead td{background:none}
   .dense thead{position:static}
   .wall tr>:first-child{width:11.5rem}
-  .rail-in,.plan .aside{position:static;display:block}
-  .fixes>li,.record,.sheet tr,.ledger,.wall tr,.held dl>div,.method-grid>div{break-inside:avoid}
+  .rail-in,.plan .aside,.today .aside,.changes .aside{position:static;display:block}
+  .fixes>li,.case,.shut,.turned li,.record,.sheet tr,.ledger,.wall tr,.held dl>div,.method-grid>div{break-inside:avoid}
   h2,h3,h4,caption,.wall-intro{break-after:avoid}
   .rail h3{font-size:1.25rem}
-  .dossier+.dossier:has(.record){break-before:page}
+  .dossiers:has(.record),.dossier+.dossier:has(.record){break-before:page}
+  .dossiers{border-top:0}
+  .rail-in{break-inside:avoid}
   .dossier:not(:has(.record)){break-inside:avoid}
   details::details-content{content-visibility:visible;height:auto}
   summary{list-style:none}
@@ -331,11 +401,44 @@ i.is-pass{border-top-width:2px}
 .sitebar ul{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
 .sitebar nav a{color:var(--muted);text-decoration:none;padding-block:var(--s2)}
 .sitebar nav a:hover{color:var(--text);text-decoration:underline}
+.sitebar nav{margin-left:auto}
+.tongues{border-left:1px solid var(--line-strong);padding-left:var(--s5)}
+.tongues a{color:var(--muted);text-decoration:none;padding-block:var(--s2)}
+.tongues a:hover{color:var(--text);text-decoration:underline}
+.tongues [aria-current]{color:var(--text);font-weight:620}
 .opening .page{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5) var(--split-gap);align-items:end;padding-block:var(--s7) var(--s6)}
 .opening .lede{margin:0}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);margin-top:var(--s5)}
 .button{display:inline-block;background:var(--text);color:var(--ink);border:1px solid var(--text);font:650 1.0625rem/1.25 var(--sans);padding:var(--s3) var(--s5);text-decoration:none}
 .button:hover{background:transparent;color:var(--text)}
+/* The demo can be repaired: choices under the wall, result always in view */
+.repairs{margin-top:var(--s6)}
+.repairs[hidden]{display:none}
+.repairs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3) var(--s5);margin-bottom:var(--s4)}
+.repairs h3{font-size:1.75rem}
+.repairs-head p{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.repairs button{background:transparent;color:var(--text);border:1px solid var(--line-strong);border-radius:0;font:650 var(--t-small)/1.25 var(--sans);padding:var(--s2) var(--s3);cursor:pointer}
+.repairs button:hover{border-color:var(--text)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:0 var(--s6)}
+.tick{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);align-items:center;padding-block:var(--s2);border-top:1px solid var(--line);cursor:pointer}
+.tick:hover{background:var(--raised)}
+.tick input{appearance:none;width:1.125rem;height:1.125rem;margin:0;border:1px solid var(--line-strong);display:grid;place-content:center;cursor:pointer}
+.tick input:checked{border-color:var(--text)}
+.tick input:checked::before{content:"";width:.625rem;height:.625rem;background:var(--text)}
+.meter{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s2) var(--s6);margin-top:var(--s5);padding-block:var(--s3);background:var(--sunk);border-top:1px solid var(--line-strong);color:var(--muted)}
+.meter p{white-space:nowrap}
+.meter p b{display:inline-block;margin-right:var(--s3);font-size:2.625rem;line-height:1;font-weight:750;font-stretch:75%;color:var(--text);font-variant-numeric:tabular-nums;min-width:3.25rem}
+.meter .meter-count{display:none;color:var(--text)}
+.meter ul{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:var(--t-small)}
+.meter li{display:flex;align-items:center;gap:var(--s2);color:var(--text)}
+.meter .done{color:var(--muted);text-decoration:line-through}
+.outcomes{margin-top:var(--s6)}
+.outcomes th:first-child{width:21%}
+.outcomes th:nth-child(2){width:27%}
+.outcomes td.mono{font-size:var(--t-tiny);line-height:1.7}
+.outcomes .sev{white-space:nowrap}
+.norms th:first-child{width:30%}
+.norms th:last-child{width:30%}
 .band{padding-block:var(--s7);border-top:1px solid var(--line)}
 .wall-section+.band{border-top:0}
 .specimen{border-top:0;padding-block:0}
@@ -353,6 +456,8 @@ i.is-pass{border-top-width:2px}
 .limits li{border-top:1px solid var(--line);padding-block:var(--s3);max-width:68ch;color:var(--muted)}
 .limits b{color:var(--text)}
 .sitefoot{border-top:1px solid var(--line-strong);color:var(--muted);font-size:var(--t-small)}
+@media (max-width:74rem){.meter ul{display:none}.meter .meter-count{display:block}}
+@media (max-width:44rem){.meter{gap:var(--s4)}.meter p{white-space:normal}.sitebar nav{margin-left:0;order:1;width:100%}.sitebar .tongues{border:0;padding:0}}
 @media (max-width:60rem){.opening .page{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:44rem){.areas>div{grid-template-columns:minmax(0,1fr)}}
 
@@ -361,26 +466,28 @@ i.is-pass{border-top-width:2px}
 <body class="site">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="sitebar"><div class="page">
-  <a class="brand" href="./"><svg class="mark" viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M1 1h5v4h3.5V1h5v4H18V1h5v10h-3v16h-6v-7h-4v7H4V11H1z" fill="currentColor"/></svg>Torreón</a>
-  <nav aria-label="Torreón"><ul>
+  <a class="brand" href="./"><svg class="mark" viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M1 1h5v4h3.5V1h5v4H18V1h5v10h-3v16h-6v-7h-4v7H4V11H1z" fill="currentColor"/></svg>Torreon</a>
+  <nav aria-label="Torreon"><ul>
     <li><a href="#install">Install</a></li>
     <li><a href="sample/report.html">Sample report</a></li>
-    <li><a href="https://github.com/DeezRespect/torreon">GitHub</a></li>
+    <li><a href="https://github.com/DeezRespect/Torreon">GitHub</a></li>
   </ul></nav>
+  <ul class="tongues" aria-label="Language">
+<li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="es/" lang="es" hreflang="es">Español</a></li>  </ul>
 </div></header>
 <main id="main">
 <section class="opening"><div class="page">
   <h1>See your domains the way an outsider does</h1>
   <div>
-    <p class="lede">Torreón checks the security settings that any visitor can see on a website, shows what is missing and says what to fix first. It is free, open source and runs on your computer.</p>
-    <p class="go"><a class="button" href="sample/report.html">Open a sample report</a> <a href="https://github.com/DeezRespect/torreon">View the code on GitHub</a></p>
+    <p class="lede">Torreon checks the security settings that any visitor can see on a website. It shows what someone could do with the gaps and which repairs stop it. It is free, open source and runs on your computer.</p>
+    <p class="go"><a class="button" href="sample/report.html">Open a sample report</a> <a href="https://github.com/DeezRespect/Torreon">View the code on GitHub</a></p>
   </div>
 </div></section>
 
 <section class="wall-section" aria-labelledby="wall-h"><div class="page">
   <div class="wall-intro">
     <h2 id="wall-h">Every check is a block</h2>
-    <p>A full block is a control in place. A broken one is an issue, and the deeper the break, the more severe it is. Hatched blocks could not be checked. These four domains are invented.</p>
+    <p>A full block is a control in place. A broken one is an issue, and the deeper the break, the more severe it is. Hatched blocks could not be checked, and boards mark an accepted risk. These four domains are invented.</p>
   </div>
   <table class="wall" role="table">
   <caption class="vh">Demo result: every check on four invented domains</caption>
@@ -426,7 +533,7 @@ i.is-pass{border-top-width:2px}
   </th>
   <td class="joint" role="presentation" aria-hidden="true"></td>
 <td role="cell"><span class="block is-pass" title="Passed: Trusted certificate that matches the hostname"><span class="vh">Passed: Trusted certificate that matches the hostname</span></span></td><td role="cell"><span class="block is-medium" title="Medium: Certificate expires in less than 30 days"><b aria-hidden="true">M</b><span class="vh">Medium: Certificate expires in less than 30 days</span></span></td><td role="cell"><span class="block is-pass" title="Passed: Negotiates TLSv1.3"><span class="vh">Passed: Negotiates TLSv1.3</span></span></td><td role="cell"><span class="block is-pass" title="Passed: HTTP redirects to HTTPS"><span class="vh">Passed: HTTP redirects to HTTPS</span></span></td><td role="cell"><span class="block is-low" title="Low: HSTS max-age is too short"><b aria-hidden="true">L</b><span class="vh">Low: HSTS max-age is too short</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
-<td role="cell"><span class="block is-medium" title="Medium: Content Security Policy missing"><b aria-hidden="true">M</b><span class="vh">Medium: Content Security Policy missing</span></span></td><td role="cell"><span class="block is-medium" title="Medium: Site can be embedded in third-party frames"><b aria-hidden="true">M</b><span class="vh">Medium: Site can be embedded in third-party frames</span></span></td><td role="cell"><span class="block is-pass" title="Passed: X-Content-Type-Options: nosniff"><span class="vh">Passed: X-Content-Type-Options: nosniff</span></span></td><td role="cell"><span class="block is-pass" title="Passed: Referrer-Policy set"><span class="vh">Passed: Referrer-Policy set</span></span></td><td role="cell"><span class="block is-low" title="Low: Permissions-Policy missing"><b aria-hidden="true">L</b><span class="vh">Low: Permissions-Policy missing</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
+<td role="cell"><span class="block is-medium" title="Medium: Content Security Policy missing"><b aria-hidden="true">M</b><span class="vh">Medium: Content Security Policy missing</span></span></td><td role="cell"><span class="block is-medium" title="Medium: Site can be embedded in third-party frames"><b aria-hidden="true">M</b><span class="vh">Medium: Site can be embedded in third-party frames</span></span></td><td role="cell"><span class="block is-pass" title="Passed: X-Content-Type-Options: nosniff"><span class="vh">Passed: X-Content-Type-Options: nosniff</span></span></td><td role="cell"><span class="block is-pass" title="Passed: Referrer-Policy set"><span class="vh">Passed: Referrer-Policy set</span></span></td><td role="cell"><span class="block is-low accepted" title="Low: Permissions-Policy missing (accepted risk)"><b aria-hidden="true">L</b><span class="vh">Low: Permissions-Policy missing (accepted risk)</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
 <td role="cell"><span class="block is-low" title="Low: Cookies readable by JavaScript; Cookies without SameSite"><b aria-hidden="true">L</b><span class="vh">Low: Cookies readable by JavaScript; Cookies without SameSite</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
 <td role="cell"><span class="block is-pass" title="Passed: No software versions in headers"><span class="vh">Passed: No software versions in headers</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
 <td role="cell"><span class="block is-pass" title="Passed: SPF record ends in -all"><span class="vh">Passed: SPF record ends in -all</span></span></td><td role="cell"><span class="block is-medium" title="Medium: DMARC is monitoring only (p=none); DMARC has no reporting address"><b aria-hidden="true">M</b><span class="vh">Medium: DMARC is monitoring only (p=none); DMARC has no reporting address</span></span></td><td role="cell"><span class="block is-pass" title="Passed: Domain receives email"><span class="vh">Passed: Domain receives email</span></span></td>  <td class="joint" role="presentation" aria-hidden="true"></td>
@@ -455,6 +562,104 @@ i.is-pass{border-top-width:2px}
   </tbody>
 </table>
 
+  <form class="repairs" id="repairs" hidden>
+    <div class="repairs-head">
+      <h3>Tick a repair and watch the wall close</h3>
+      <p><button type="button" value="main">The main ones</button> <button type="button" value="all">All</button> <button type="button" value="none">None</button></p>
+    </div>
+    <div class="ticks">
+<label class="tick"><input type="checkbox" value="4" data-main><span>No DMARC record</span><i class="block is-high" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="0" data-main><span>Certificate expires in less than 14 days</span><i class="block is-high" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="1" data-main><span>Outdated protocol negotiated (TLSv1.1)</span><i class="block is-high" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="2" data-main><span>HTTP does not redirect to HTTPS</span><i class="block is-high" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="3" data-main><span>SPF allows any sender (+all)</span><i class="block is-high" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="6" data-main><span>Content Security Policy missing</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="7" data-main><span>Site can be embedded in third-party frames</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="16" data-main><span>Certificate expires in less than 30 days</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="17" data-main><span>DMARC is monitoring only (p=none)</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="5" data-main><span>HSTS header missing</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="8" data-main><span>Cookies without the Secure flag</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="20" data-main><span>No SPF record</span><i class="block is-medium" aria-hidden="true"></i></label>
+<label class="tick"><input type="checkbox" value="12,13,15,18,19,9,10,11,14"><span>9 low-severity fixes</span><i class="block is-low" aria-hidden="true"></i></label>
+    </div>
+    <div class="meter" aria-live="polite">
+      <p><b id="meter-score">56</b> average score</p>
+      <p class="meter-count"></p>
+      <ul><li><i class="block is-high" aria-hidden="true"></i><span>Send email that looks like yours</span></li><li><i class="block is-high" aria-hidden="true"></i><span>Read or change a visit</span></li><li><i class="block is-high" aria-hidden="true"></i><span>Take over an open session</span></li><li><i class="block is-high" aria-hidden="true"></i><span>Hide the site inside another page</span></li><li><i class="block is-high" aria-hidden="true"></i><span>Look up known flaws for your software</span></li></ul>
+    </div>
+  </form>
+</div></section>
+
+<section class="band" aria-labelledby="today-h"><div class="page split">
+  <div class="aside">
+    <h2 id="today-h">What someone could do today</h2>
+    <p>A missing setting says little on its own. Torreon joins the issues that together let someone do something concrete, and works out the fewest repairs that stop it.</p>
+    <p>It reads six cases from the results. It tries nothing against the site.</p>
+  </div>
+  <div><article class="case">
+  <h3>Take over an open session</h3>
+  <p>Whoever gets a session cookie can act as that visitor without knowing the password.</p>
+  <table class="sheet">
+    <thead><tr><th scope="col">Domain</th><th scope="col">What allows it</th><th scope="col">What stops it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" class="mono">shop.acme.example</th>
+        <td data-l="What allows it"><ul class="links"><li><i class="block is-medium" aria-hidden="true"></i><span>Content Security Policy missing</span></li><li><i class="block is-low" aria-hidden="true"></i><span>Cookies readable by JavaScript</span></li></ul></td>
+        <td data-l="What stops it">Fixing Content policy is enough</td></tr>
+      <tr><th scope="row" class="mono">legacy.acme.example</th>
+        <td data-l="What allows it"><ul class="links"><li><i class="block is-high" aria-hidden="true"></i><span>HTTP does not redirect to HTTPS</span></li><li><i class="block is-medium" aria-hidden="true"></i><span>HSTS header missing</span></li><li><i class="block is-medium" aria-hidden="true"></i><span>Content Security Policy missing</span></li><li><i class="block is-medium" aria-hidden="true"></i><span>Cookies without the Secure flag</span></li><li><i class="block is-low" aria-hidden="true"></i><span>Cookies readable by JavaScript</span></li></ul></td>
+        <td data-l="What stops it">Fixing Content policy, Cookie flags is enough</td></tr>
+    </tbody>
+  </table>
+  <p class="note">It matters if one of the cookies holds a session. The way in through scripts also needs a flaw in the site, which Torreon does not look for.</p>
+</article>
+</div>
+</div></section>
+
+<section class="band" aria-labelledby="again-h"><div class="page split">
+  <div class="aside">
+    <h2 id="again-h">Check that a fix worked</h2>
+    <p>Scan again and compare. Each issue comes back as fixed, improved, worse, new or not verified, with the evidence of both days.</p>
+    <p>If a site does not answer, nothing counts as fixed. There is no database: one file keeps the whole history.</p>
+  </div>
+  <div>
+    <table class="sheet evolution">
+  <caption>Evolution</caption>
+  <thead><tr><th scope="col">Scan</th><th scope="col">Average score</th><th scope="col" class="n">Critical</th><th scope="col" class="n">High</th><th scope="col" class="n">Medium</th><th scope="col" class="n">Low</th><th scope="col" class="n">Open cases</th><th scope="col" class="n">With a grade</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">2026-10-14</th>
+      <td data-l="Average score" class="course"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="ground" width="100" height="10"/><rect class="stones" width="32" height="10"/></svg><b>32</b></td>
+<td class="n" data-l="Critical">0</td><td class="n" data-l="High"><b class="t-high">10</b></td><td class="n" data-l="Medium"><b class="t-medium">16</b></td><td class="n" data-l="Low"><b class="t-low">22</b></td>      <td class="n" data-l="Open cases">5</td><td class="n" data-l="With a grade">4</td></tr>
+    <tr><th scope="row">2026-12-09</th>
+      <td data-l="Average score" class="course"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="ground" width="100" height="10"/><rect class="stones" width="43" height="10"/></svg><b>43</b></td>
+<td class="n" data-l="Critical">0</td><td class="n" data-l="High"><b class="t-high">7</b></td><td class="n" data-l="Medium"><b class="t-medium">16</b></td><td class="n" data-l="Low"><b class="t-low">21</b></td>      <td class="n" data-l="Open cases">5</td><td class="n" data-l="With a grade">4</td></tr>
+    <tr><th scope="row">2026-12-29</th>
+      <td data-l="Average score" class="course"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="ground" width="100" height="10"/><rect class="stones" width="56" height="10"/></svg><b>56</b></td>
+<td class="n" data-l="Critical">0</td><td class="n" data-l="High"><b class="t-high">5</b></td><td class="n" data-l="Medium"><b class="t-medium">10</b></td><td class="n" data-l="Low"><b class="t-low">13</b></td>      <td class="n" data-l="Open cases">5</td><td class="n" data-l="With a grade">3</td></tr>
+  </tbody>
+</table>
+
+    <table class="sheet outcomes">
+      <thead><tr><th scope="col">Result</th><th scope="col">Issue</th><th scope="col">Before</th><th scope="col">Now</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="sev"><i class="block is-fixed" aria-hidden="true"></i>Fixed</span></th>
+          <td data-l="Issue">HSTS header missing<span class="why mono">portal.acme.example</span></td>
+          <td data-l="Before" class="mono">No Strict-Transport-Security header on the HTTPS response.</td>
+          <td data-l="Now" class="mono">Strict-Transport-Security: max-age=63072000; includeSubDomains; preload</td></tr>
+        <tr><th scope="row"><span class="sev"><i class="block is-medium" aria-hidden="true"></i>Improved</span></th>
+          <td data-l="Issue">DMARC is monitoring only (p=none)<span class="why mono">shop.acme.example</span></td>
+          <td data-l="Before" class="mono">No v=DMARC1 record at _dmarc.shop.acme.example. The domain receives email (MX present).</td>
+          <td data-l="Now" class="mono">v=DMARC1; p=none</td></tr>
+        <tr><th scope="row"><span class="sev"><i class="block is-high" aria-hidden="true"></i>Worse</span></th>
+          <td data-l="Issue">Certificate expires in less than 14 days<span class="why mono">legacy.acme.example</span></td>
+          <td data-l="Before" class="mono">Expires on 2027-01-03 (25 days left).</td>
+          <td data-l="Now" class="mono">Expires on 2027-01-03 (5 days left).</td></tr>
+        <tr><th scope="row"><span class="sev"><i class="block is-unknown" aria-hidden="true"></i>Not verified</span></th>
+          <td data-l="Issue">Site can be embedded in third-party frames<span class="why mono">old.acme.example</span></td>
+          <td data-l="Before" class="mono">Neither X-Frame-Options nor CSP frame-ancestors is set.</td>
+          <td data-l="Now" class="mono">The check could not run</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div></section>
 
 <section class="band" aria-labelledby="finding-h"><div class="page split">
@@ -476,21 +681,54 @@ i.is-pass{border-top-width:2px}
   </div>
 </div></section>
 
+<section class="band" aria-labelledby="norms-h"><div class="page split">
+  <div class="aside">
+    <h2 id="norms-h">With the Argentine rules, if you need them</h2>
+    <p>The report can also cite the point of the BCRA requirements and of Decisión Administrativa 641/2021 that each check relates to. That helps to talk with risk or audit. It does not mean that the rule is met.</p>
+    <p><a href="https://github.com/DeezRespect/Torreon/blob/main/docs/normas-argentinas.md">Read the source of each reference</a></p>
+  </div>
+  <table class="sheet norms">
+    <thead><tr><th scope="col">Rule</th><th scope="col">Point</th><th scope="col">Related checks</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">BCRA 5.3</th><td data-l="Point" lang="es">Normas y procedimientos: configuraciones seguras</td><td data-l="Related checks">Content policy, Framing, MIME type, Referrer, Browser features, Cookie flags, SPF, DMARC, Mail servers</td></tr>
+      <tr><th scope="row">BCRA 5.7.4</th><td data-l="Point" lang="es">Controles sobre la información: cifrado en tránsito</td><td data-l="Related checks">Certificate, Expiry, TLS version, HTTPS redirect, HSTS</td></tr>
+      <tr><th scope="row">BCRA 5.8.2</th><td data-l="Point" lang="es">Gestión de amenazas y vulnerabilidades</td><td data-l="Related checks">Version leaks, security.txt</td></tr>
+      <tr><th scope="row">DA 641/2021 Directriz 6</th><td data-l="Point" lang="es">Uso de herramientas criptográficas</td><td data-l="Related checks">Certificate, Expiry, TLS version</td></tr>
+      <tr><th scope="row">DA 641/2021 Directriz 8</th><td data-l="Point" lang="es">Seguridad operativa</td><td data-l="Related checks">Version leaks, security.txt</td></tr>
+      <tr><th scope="row">DA 641/2021 Directriz 9</th><td data-l="Point" lang="es">Seguridad en las comunicaciones</td><td data-l="Related checks">HTTPS redirect, HSTS, SPF, DMARC, Mail servers</td></tr>
+      <tr><th scope="row">DA 641/2021 Directriz 10</th><td data-l="Point" lang="es">Adquisición, desarrollo y mantenimiento de sistemas de información</td><td data-l="Related checks">Content policy, Framing, MIME type, Referrer, Browser features, Cookie flags</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" aria-labelledby="accepted-h"><div class="page split">
+  <div class="aside">
+    <h2 id="accepted-h">Accept a risk with a name and a date</h2>
+    <p>Some issues stay for a good reason. Write down who decided it, why and until when. The gap stays on the wall with boards across it, leaves the list of fixes and counts again when the date passes.</p>
+  </div>
+  <div class="steps"><pre class="mono"><code>[[accepted]]
+domain = &#34;shop.acme.example&#34;
+issue = &#34;Permissions-Policy missing&#34;
+reason = &#34;The shop uses no camera&#34;
+owner = &#34;Web team&#34;
+expires = 2027-06-30</code></pre></div>
+</div></section>
+
 <section class="band" aria-labelledby="use-h"><div class="page">
   <div class="wall-intro">
     <h2 id="use-h">In the browser or in the terminal</h2>
-    <p>The local app shows each request while the scan runs. The command line fits scripts and CI. Both produce the same report in HTML, JSON, CSV and Markdown.</p>
+    <p>The local app shows each request while the scan runs. The command line fits scripts and CI. Both work in English and Spanish and produce the same report in HTML, JSON, CSV and Markdown.</p>
   </div>
   <div class="views">
     <img src="img/app-progress.png" width="1360" height="900" loading="lazy" alt="The app during a scan of four demo domains: two rows of the wall are finished and two are waiting">
-    <img src="img/cli.png" width="1776" height="479" loading="lazy" alt="The same demo domains in the terminal, one row of blocks each, with grade and score">
+    <img src="img/cli.png" width="1776" height="845" loading="lazy" alt="The same demo domains in the terminal, one row of blocks each, with grade and score">
   </div>
 </div></section>
 
 <section class="band" aria-labelledby="checks-h"><div class="page split">
   <div class="aside">
     <h2 id="checks-h">16 checks, all passive</h2>
-    <p>Torreón only makes requests that a browser or a mail server would make.</p>
+    <p>Torreon only makes requests that a browser or a mail server would make.</p>
   </div>
   <dl class="areas">
     <div><dt>Transport security</dt><dd>Valid TLS certificate, Certificate expiry, Modern TLS protocol, HTTP redirects to HTTPS, HTTP Strict Transport Security</dd></div>
@@ -508,7 +746,7 @@ i.is-pass{border-top-width:2px}
     <p>You need Python 3.10 or newer and Git. Only scan domains you own or have permission to review.</p>
   </div>
   <div class="steps">
-    <pre class="mono"><code>pip install git+https://github.com/DeezRespect/torreon
+    <pre class="mono"><code>pip install git+https://github.com/DeezRespect/Torreon
 python -m torreon serve</code></pre>
     <p>The second command opens the app in your browser. To stay in the terminal, use <code>python -m torreon scan yourdomain.com</code>.</p>
   </div>
@@ -524,8 +762,105 @@ python -m torreon serve</code></pre>
 </div></section>
 </main>
 <footer class="sitefoot"><div class="page">
-  <p>Made by <a href="https://deezrespect.github.io">Joaquín Hernández</a>. <a href="https://github.com/DeezRespect/torreon/blob/main/LICENSE">MIT license</a>.</p>
-  <p><a href="https://github.com/DeezRespect/torreon/issues">Report a problem or suggest a check</a></p>
+  <p>Made by <a href="https://deezrespect.github.io">Joaquín Hernández</a>. <a href="https://github.com/DeezRespect/Torreon/blob/main/LICENSE">MIT license</a>.</p>
+  <p><a href="https://github.com/DeezRespect/Torreon/issues">Report a problem or suggest a check</a></p>
 </div></footer>
+<script type="application/json" id="demo">{"domains": [{"score": 0, "issues": [{"title": 0, "check": 1, "state": "high", "accepted": false}, {"title": 1, "check": 2, "state": "high", "accepted": false}, {"title": 2, "check": 3, "state": "high", "accepted": false}, {"title": 3, "check": 12, "state": "high", "accepted": false}, {"title": 4, "check": 13, "state": "high", "accepted": false}, {"title": 5, "check": 4, "state": "medium", "accepted": false}, {"title": 6, "check": 5, "state": "medium", "accepted": false}, {"title": 7, "check": 6, "state": "medium", "accepted": false}, {"title": 8, "check": 10, "state": "medium", "accepted": false}, {"title": 9, "check": 7, "state": "low", "accepted": false}, {"title": 10, "check": 8, "state": "low", "accepted": false}, {"title": 11, "check": 9, "state": "low", "accepted": false}, {"title": 12, "check": 10, "state": "low", "accepted": false}, {"title": 13, "check": 10, "state": "low", "accepted": false}, {"title": 14, "check": 11, "state": "low", "accepted": false}, {"title": 15, "check": 15, "state": "low", "accepted": false}]}, {"score": 68, "issues": [{"title": 16, "check": 1, "state": "medium", "accepted": false}, {"title": 6, "check": 5, "state": "medium", "accepted": false}, {"title": 7, "check": 6, "state": "medium", "accepted": false}, {"title": 17, "check": 13, "state": "medium", "accepted": false}, {"title": 18, "check": 4, "state": "low", "accepted": false}, {"title": 11, "check": 9, "state": "low", "accepted": true}, {"title": 12, "check": 10, "state": "low", "accepted": false}, {"title": 13, "check": 10, "state": "low", "accepted": false}, {"title": 19, "check": 13, "state": "low", "accepted": false}, {"title": 15, "check": 15, "state": "low", "accepted": false}]}, {"score": 100, "issues": []}, {"score": null, "issues": [{"title": 20, "check": 12, "state": "medium", "accepted": false}, {"title": 4, "check": 13, "state": "medium", "accepted": false}]}], "titles": ["Certificate expires in less than 14 days", "Outdated protocol negotiated (TLSv1.1)", "HTTP does not redirect to HTTPS", "SPF allows any sender (+all)", "No DMARC record", "HSTS header missing", "Content Security Policy missing", "Site can be embedded in third-party frames", "Cookies without the Secure flag", "X-Content-Type-Options missing", "Weak or missing Referrer-Policy", "Permissions-Policy missing", "Cookies readable by JavaScript", "Cookies without SameSite", "Software versions exposed in headers", "No security.txt", "Certificate expires in less than 30 days", "DMARC is monitoring only (p=none)", "HSTS max-age is too short", "DMARC has no reporting address", "No SPF record"], "cases": [[[4], [17], [3]], [[2], [5]], [[8, 5], [8, 2], [12, 6]], [[7]], [[14]]], "states": {"critical": {"name": "Critical", "letter": "C"}, "high": {"name": "High", "letter": "H"}, "medium": {"name": "Medium", "letter": "M"}, "low": {"name": "Low", "letter": "L"}, "fixed": {"name": "Repaired", "letter": ""}}, "weights": {"critical": 40, "high": 15, "medium": 5, "low": 2}, "cap": 59, "grades": [["A", 90], ["B", 80], ["C", 70], ["D", 60], ["F", 0]], "words": {"fixed": "Repaired in this simulation", "grade": "Grade {grade}, {score} of 100", "was": "(was {grade}, {score})", "open_one": "{n} open case", "open_many": "{n} open cases"}}</script>
+<script>
+/* The repair simulator of the project page. The app does this in Python
+   (torreon/repairs.py); this copy only works on the demo data above. */
+(function () {
+  "use strict";
+  var demo = JSON.parse(document.getElementById("demo").textContent);
+  var form = document.getElementById("repairs");
+  var rows = document.querySelectorAll(".wall tbody tr");
+  var cases = form.querySelectorAll(".meter li");
+  var words = demo.words;
+
+  function fill(text, values) {
+    return text.replace(/\{(\w+)\}/g, function (_, k) { return values[k]; });
+  }
+
+  function gradeOf(score) {
+    return demo.grades.find(function (g) { return score >= g[1]; })[0];
+  }
+
+  // Change a block only when its state changes, so nothing flickers.
+  function draw(block, state, accepted, label) {
+    var name = "block is-" + state + (accepted ? " accepted" : "");
+    if (block.className === name && block.title === label) return;
+    block.className = name;
+    block.title = label;
+    var letter = demo.states[state].letter;
+    block.innerHTML = (letter ? '<b aria-hidden="true">' + letter + "</b>" : "") + '<span class="vh"></span>';
+    block.lastChild.textContent = label;
+  }
+
+  function show() {
+    var done = {};
+    form.querySelectorAll("input:checked").forEach(function (box) {
+      box.value.split(",").forEach(function (t) { done[t] = true; });
+    });
+    var scores = [], open = demo.cases.map(function () { return null; });
+
+    demo.domains.forEach(function (d, i) {
+      var left = d.issues.filter(function (x) { return !done[x.title]; });
+      var blocks = rows[i].querySelectorAll(".block");
+      d.issues.forEach(function (x) {
+        var here = left.filter(function (y) { return y.check === x.check; });
+        if (!here.length) return draw(blocks[x.check], "fixed", false, words.fixed);
+        var state = here[0].state;
+        var names = here.map(function (y) { return demo.titles[y.title]; }).join("; ");
+        draw(blocks[x.check], state, here.every(function (y) { return y.accepted; }), demo.states[state].name + ": " + names);
+      });
+
+      if (d.score !== null) {
+        var points = 100 - left.reduce(function (sum, x) { return sum + demo.weights[x.state]; }, 0);
+        if (left.some(function (x) { return x.state === "critical"; })) points = Math.min(points, demo.cap);
+        points = Math.max(0, points);
+        scores.push(points);
+        var text = fill(words.grade, { grade: "<b>" + gradeOf(points) + "</b>", score: points });
+        if (points !== d.score) text += " " + fill(words.was, { grade: gradeOf(d.score), score: d.score });
+        rows[i].querySelector(".standing").innerHTML = text;
+      }
+
+      var present = {};
+      left.forEach(function (x) { present[x.title] = x.state; });
+      demo.cases.forEach(function (routes, k) {
+        routes.forEach(function (route) {
+          if (!route.every(function (t) { return t in present; })) return;
+          route.forEach(function (t) {
+            if (open[k] === null || demo.weights[present[t]] > demo.weights[open[k]]) open[k] = present[t];
+          });
+        });
+      });
+    });
+
+    var mean = Math.round(scores.reduce(function (a, b) { return a + b; }, 0) / scores.length);
+    document.getElementById("meter-score").textContent = mean;
+    var count = 0;
+    open.forEach(function (state, k) {
+      if (state) count += 1;
+      cases[k].className = state ? "" : "done";
+      cases[k].firstElementChild.className = "block is-" + (state || "fixed");
+    });
+    form.querySelector(".meter-count").textContent = fill(count === 1 ? words.open_one : words.open_many, { n: count });
+  }
+
+  form.addEventListener("change", show);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  form.addEventListener("click", function (e) {
+    if (e.target.tagName !== "BUTTON") return;
+    form.querySelectorAll("input").forEach(function (box) {
+      box.checked = e.target.value === "all" || (e.target.value === "main" && "main" in box.dataset);
+    });
+    show();
+  });
+  form.reset();
+  form.hidden = false;
+  show();
+})();
+
+</script>
 </body>
 </html>

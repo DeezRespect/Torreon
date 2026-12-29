@@ -1,0 +1,20 @@
+<section id="accepted" class="accepted-risks" aria-labelledby="accepted-h">
+<div class="page">
+  <div class="wall-intro">
+    <h2 id="accepted-h">{{ _("Accepted risks") }}</h2>
+    <p>{{ _("Issues that someone decided to live with until a date. They stay on the wall and in the score, because the gap is still there, but leave the list of fixes.") }}</p>
+  </div>
+  <table class="sheet">
+    <thead><tr><th scope="col">{{ _("Issue") }}</th><th scope="col">{{ _("Domain") }}</th><th scope="col">{{ _("Reason") }}</th><th scope="col">{{ _("Responsible") }}</th><th scope="col">{{ _("Valid until") }}</th></tr></thead>
+    <tbody>
+    {% for a in accepted %}
+      <tr{% if a.status == "unused" %} class="quiet"{% endif %}><th scope="row">{{ _(a.issue) }}</th>
+        <td class="mono" data-l="{{ _('Domain') }}">{{ _("All") if a.domain == "*" else a.domain }}</td>
+        <td data-l="{{ _('Reason') }}">{{ a.reason }}</td>
+        <td data-l="{{ _('Responsible') }}">{{ a.owner }}</td>
+        <td data-l="{{ _('Valid until') }}">{{ a.expires.isoformat() }}{% if a.status == "expired" %}<span class="t-medium why">{{ _("Expired. The issue counts again.") }}</span>{% elif a.status == "unknown" %}<span class="why">{{ _("Could not be checked in this scan.") }}</span>{% elif a.status == "unused" %}<span class="why">{{ _("Not found in this scan. This entry can go.") }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+</section>

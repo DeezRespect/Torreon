@@ -1,9 +1,9 @@
-{% from "components/_macros.html.j2" import block, domain_links, severity %}
+{% from "components/_macros.html.j2" import block, domain_links, grade_step, severity %}
 <section id="plan" class="plan" aria-labelledby="plan-h">
 <div class="page split">
   <div class="aside">
-    <h2 id="plan-h">What to fix, in order</h2>
-    <p>One entry per fix, most severe first. Fixes that cover more domains come before those that cover fewer.</p>
+    <h2 id="plan-h">{{ _("What to fix, in order") }}</h2>
+    <p>{{ _("One entry per fix, most severe first. Fixes that cover more domains come before those that cover fewer.") }}</p>
   </div>
   <div>
     {% if plan_major %}
@@ -12,8 +12,8 @@
       <li>
         {{ severity(g.severity.value) }}
         <div>
-          <h3>{{ g.title }}</h3>
-          <p>{{ g.fix }}</p>
+          <h3>{{ _(g.title) }}</h3>
+          <p>{{ _(g.fix) }}</p>
           <p class="on">{{ domain_links(g.domains) }}</p>
         </div>
       </li>
@@ -22,14 +22,26 @@
     {% endif %}
     {% if plan_minor %}
     <table class="sheet small-fixes">
-      <caption>{{ block("low") }}{{ plan_minor|length|plural("low-severity fix") if plan_minor|length == 1 else plan_minor|length ~ " low-severity fixes" }}</caption>
-      <thead><tr><th scope="col">Issue</th><th scope="col">Fix</th><th scope="col">Domains</th></tr></thead>
+      <caption>{{ block("low") }}{{ _n(plan_minor|length, "{n} low-severity fix", "{n} low-severity fixes") }}</caption>
+      <thead><tr><th scope="col">{{ _("Issue") }}</th><th scope="col">{{ _("Fix") }}</th><th scope="col">{{ _("Domains") }}</th></tr></thead>
       <tbody>
       {% for g in plan_minor %}
-        <tr><th scope="row">{{ g.title }}</th><td data-l="Fix">{{ g.fix }}</td><td data-l="Domains">{{ domain_links(g.domains, 3) }}</td></tr>
+        <tr><th scope="row">{{ _(g.title) }}</th><td data-l="{{ _('Fix') }}">{{ _(g.fix) }}</td><td data-l="{{ _('Domains') }}">{{ domain_links(g.domains, 3) }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
+    {% endif %}
+    {% if moves %}
+    <table class="sheet moves">
+      <caption>{{ block("fixed") }}{{ _("Where that would take you") }}</caption>
+      <thead><tr><th scope="col">{{ _("Domain") }}</th><th scope="col" class="n">{{ _("Now") }}</th>{% if plan_major and plan_minor %}<th scope="col" class="n">{{ _("After the main fixes") }}</th>{% endif %}<th scope="col" class="n">{{ _("After all of them") }}</th></tr></thead>
+      <tbody>
+      {% for m in moves %}
+        <tr><th scope="row" class="mono">{{ m.domain }}</th><td class="n" data-l="{{ _('Now') }}">{{ grade_step(m.now) }}</td>{% if plan_major and plan_minor %}<td class="n" data-l="{{ _('After the main fixes') }}">{{ grade_step(m.major) }}</td>{% endif %}<td class="n" data-l="{{ _('After all of them') }}">{{ grade_step(m.all) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="note">{{ _("A projection with the same scoring rules. It assumes that each fix is done as recommended and that nothing new shows up.") }}</p>
     {% endif %}
   </div>
 </div>

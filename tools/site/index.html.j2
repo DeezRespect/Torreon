@@ -1,119 +1,202 @@
-{% from "components/_macros.html.j2" import controls, mark, severity, wall_table %}
+{% from "components/_macros.html.j2" import block, controls, evolution, mark, scenario, severity, wall_table %}
+{% set title = _("Torreon: see your domains the way an outsider does") %}
+{% set description = _("A free, open-source tool that checks the security settings any visitor can see on a website and says what to fix first.") %}
+{% set report = root ~ "sample/" ~ ("" if language() == "en" else language() ~ "/") ~ "report.html" %}
+{% set img = root ~ "img/" ~ ("" if language() == "en" else language() ~ "/") %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ language() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Torreón: see your domains the way an outsider does</title>
+<title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
-<link rel="canonical" href="{{ site_url }}">
+<link rel="canonical" href="{{ urls[language()] }}">
+{% for code, url in urls.items() %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ urls.en }}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Torreón: see your domains the way an outsider does">
+<meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
-<meta property="og:url" content="{{ site_url }}">
-<meta property="og:image" content="{{ site_url }}img/social.png">
-<meta property="og:image:alt" content="Torreón, with a wall of security checks">
+<meta property="og:url" content="{{ urls[language()] }}">
+<meta property="og:image" content="{{ urls.en }}{{ img|replace(root, "", 1) if root else img }}social.png">
+<meta property="og:image:alt" content="{{ _('Torreon, with a wall of security checks') }}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="{{ root }}img/logo.svg" type="image/svg+xml">
 <style>
 {{ css }}
 {{ site_css }}
 </style>
 </head>
 <body class="site">
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main">{{ _("Skip to the content") }}</a>
 <header class="sitebar"><div class="page">
-  <a class="brand" href="./">{{ mark() }}Torreón</a>
-  <nav aria-label="Torreón"><ul>
-    <li><a href="#install">Install</a></li>
-    <li><a href="sample/report.html">Sample report</a></li>
+  <a class="brand" href="./">{{ mark() }}Torreon</a>
+  <nav aria-label="Torreon"><ul>
+    <li><a href="#install">{{ _("Install") }}</a></li>
+    <li><a href="{{ report }}">{{ _("Sample report") }}</a></li>
     <li><a href="{{ repo_url }}">GitHub</a></li>
   </ul></nav>
+  <ul class="tongues" aria-label="{{ _('Language') }}">
+    {% for code, name in languages.items() %}<li><a href="{{ paths[code] }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == language() %} aria-current="true"{% endif %}>{{ name }}</a></li>{% endfor %}
+  </ul>
 </div></header>
 <main id="main">
 <section class="opening"><div class="page">
-  <h1>See your domains the way an outsider does</h1>
+  <h1>{{ _("See your domains the way an outsider does") }}</h1>
   <div>
-    <p class="lede">Torreón checks the security settings that any visitor can see on a website, shows what is missing and says what to fix first. It is free, open source and runs on your computer.</p>
-    <p class="go"><a class="button" href="sample/report.html">Open a sample report</a> <a href="{{ repo_url }}">View the code on GitHub</a></p>
+    <p class="lede">{{ _("Torreon checks the security settings that any visitor can see on a website. It shows what someone could do with the gaps and which repairs stop it. It is free, open source and runs on your computer.") }}</p>
+    <p class="go"><a class="button" href="{{ report }}">{{ _("Open a sample report") }}</a> <a href="{{ repo_url }}">{{ _("View the code on GitHub") }}</a></p>
   </div>
 </div></section>
 
 <section class="wall-section" aria-labelledby="wall-h"><div class="page">
   <div class="wall-intro">
-    <h2 id="wall-h">Every check is a block</h2>
-    <p>A full block is a control in place. A broken one is an issue, and the deeper the break, the more severe it is. Hatched blocks could not be checked. These four domains are invented.</p>
+    <h2 id="wall-h">{{ _("Every check is a block") }}</h2>
+    <p>{{ _("A full block is a control in place. A broken one is an issue, and the deeper the break, the more severe it is. Hatched blocks could not be checked, and boards mark an accepted risk. These four domains are invented.") }}</p>
   </div>
-  {{ wall_table(scope, rows, check_count, "Demo result: every check on four invented domains") }}
+  {{ wall_table(scope, rows, check_count, _("Demo result: every check on four invented domains")) }}
+  <form class="repairs" id="repairs" hidden>
+    <div class="repairs-head">
+      <h3>{{ _("Tick a repair and watch the wall close") }}</h3>
+      <p><button type="button" value="main">{{ _("The main ones") }}</button> <button type="button" value="all">{{ _("All") }}</button> <button type="button" value="none">{{ _("None") }}</button></p>
+    </div>
+    <div class="ticks">
+      {% for g in fixes %}<label class="tick"><input type="checkbox" value="{{ g.titles|join(',') }}"{% if g.main %} data-main{% endif %}><span>{{ g.name }}</span>{{ block(g.state) }}</label>
+      {% endfor %}
+    </div>
+    <div class="meter" aria-live="polite">
+      <p><b id="meter-score">{{ average }}</b> {{ _("average score") }}</p>
+      <p class="meter-count"></p>
+      <ul>{% for c in cases %}<li>{{ block(c.state) }}<span>{{ c.title }}</span></li>{% endfor %}</ul>
+    </div>
+  </form>
+</div></section>
+
+<section class="band" aria-labelledby="today-h"><div class="page split">
+  <div class="aside">
+    <h2 id="today-h">{{ _("What someone could do today") }}</h2>
+    <p>{{ _("A missing setting says little on its own. Torreon joins the issues that together let someone do something concrete, and works out the fewest repairs that stop it.") }}</p>
+    <p>{{ _("It reads six cases from the results. It tries nothing against the site.") }}</p>
+  </div>
+  <div>{{ scenario(case) }}</div>
+</div></section>
+
+<section class="band" aria-labelledby="again-h"><div class="page split">
+  <div class="aside">
+    <h2 id="again-h">{{ _("Check that a fix worked") }}</h2>
+    <p>{{ _("Scan again and compare. Each issue comes back as fixed, improved, worse, new or not verified, with the evidence of both days.") }}</p>
+    <p>{{ _("If a site does not answer, nothing counts as fixed. There is no database: one file keeps the whole history.") }}</p>
+  </div>
+  <div>
+    {{ evolution(points) }}
+    <table class="sheet outcomes">
+      <thead><tr><th scope="col">{{ _("Result") }}</th><th scope="col">{{ _("Issue") }}</th><th scope="col">{{ _("Before") }}</th><th scope="col">{{ _("Now") }}</th></tr></thead>
+      <tbody>
+      {% for o in outcomes %}
+        <tr><th scope="row"><span class="sev">{{ block(o.block) }}{{ _(o.name) }}</span></th>
+          <td data-l="{{ _('Issue') }}">{{ _(o.row.title) }}<span class="why mono">{{ o.row.domain }}</span></td>
+          <td data-l="{{ _('Before') }}" class="mono">{{ _(o.row.before) }}</td>
+          <td data-l="{{ _('Now') }}" class="mono">{{ _(o.row.now) if o.row.now else _("The check could not run") }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div></section>
 
 <section class="band" aria-labelledby="finding-h"><div class="page split">
   <div class="aside">
-    <h2 id="finding-h">Evidence first, then the fix</h2>
-    <p>Each issue shows what was seen, why it matters and what to do about it. The references to ISO 27001, NIST CSF and CIS Controls help whoever has to report it.</p>
+    <h2 id="finding-h">{{ _("Evidence first, then the fix") }}</h2>
+    <p>{{ _("Each issue shows what was seen, why it matters and what to do about it. The references to ISO 27001, NIST CSF and CIS Controls help whoever has to report it.") }}</p>
   </div>
   <div class="record specimen">
     {{ severity(rec.f.severity.value) }}
     <div>
-      <header><h3>{{ rec.f.title }}</h3><span class="mono id">{{ rec.f.check_id }}</span></header>
+      <header><h3>{{ _(rec.f.title) }}</h3><span class="mono id">{{ rec.f.check_id }}</span></header>
       <dl>
-        <div class="evidence"><dt>Evidence</dt><dd class="mono">{{ rec.f.evidence }}</dd></div>
-        <div><dt>Why it matters</dt><dd>{{ rec.why }}</dd></div>
-        <div><dt>Recommended action</dt><dd>{{ rec.f.recommendation }}</dd></div>
-        <div class="fine"><dt>Controls</dt><dd>{{ controls(rec.controls) }}</dd></div>
+        <div class="evidence"><dt>{{ _("Evidence") }}</dt><dd class="mono">{{ _(rec.f.evidence) }}</dd></div>
+        <div><dt>{{ _("Why it matters") }}</dt><dd>{{ _(rec.why) }}</dd></div>
+        <div><dt>{{ _("Recommended action") }}</dt><dd>{{ _(rec.f.recommendation) }}</dd></div>
+        <div class="fine"><dt>{{ _("Controls") }}</dt><dd>{{ controls(rec.controls) }}</dd></div>
       </dl>
     </div>
   </div>
 </div></section>
 
+<section class="band" aria-labelledby="norms-h"><div class="page split">
+  <div class="aside">
+    <h2 id="norms-h">{{ _("With the Argentine rules, if you need them") }}</h2>
+    <p>{{ _("The report can also cite the point of the BCRA requirements and of Decisión Administrativa 641/2021 that each check relates to. That helps to talk with risk or audit. It does not mean that the rule is met.") }}</p>
+    <p><a href="{{ repo_url }}/blob/main/docs/normas-argentinas.md">{{ _("Read the source of each reference") }}</a></p>
+  </div>
+  <table class="sheet norms">
+    <thead><tr><th scope="col">{{ _("Rule") }}</th><th scope="col">{{ _("Point") }}</th><th scope="col">{{ _("Related checks") }}</th></tr></thead>
+    <tbody>
+    {% for n in norms %}
+      <tr><th scope="row">{{ n.control.framework }} {{ n.control.ref }}</th><td data-l="{{ _('Point') }}" lang="es">{{ n.control.name }}</td><td data-l="{{ _('Related checks') }}">{{ n.checks|map("short_check")|join(", ") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" aria-labelledby="accepted-h"><div class="page split">
+  <div class="aside">
+    <h2 id="accepted-h">{{ _("Accept a risk with a name and a date") }}</h2>
+    <p>{{ _("Some issues stay for a good reason. Write down who decided it, why and until when. The gap stays on the wall with boards across it, leaves the list of fixes and counts again when the date passes.") }}</p>
+  </div>
+  <div class="steps"><pre class="mono"><code>{{ accepted }}</code></pre></div>
+</div></section>
+
 <section class="band" aria-labelledby="use-h"><div class="page">
   <div class="wall-intro">
-    <h2 id="use-h">In the browser or in the terminal</h2>
-    <p>The local app shows each request while the scan runs. The command line fits scripts and CI. Both produce the same report in HTML, JSON, CSV and Markdown.</p>
+    <h2 id="use-h">{{ _("In the browser or in the terminal") }}</h2>
+    <p>{{ _("The local app shows each request while the scan runs. The command line fits scripts and CI. Both work in English and Spanish and produce the same report in HTML, JSON, CSV and Markdown.") }}</p>
   </div>
   <div class="views">
-    <img src="img/app-progress.png" width="1360" height="900" loading="lazy" alt="The app during a scan of four demo domains: two rows of the wall are finished and two are waiting">
-    <img src="img/cli.png" width="{{ cli_size[0] }}" height="{{ cli_size[1] }}" loading="lazy" alt="The same demo domains in the terminal, one row of blocks each, with grade and score">
+    <img src="{{ img }}app-progress.png" width="1360" height="900" loading="lazy" alt="{{ _('The app during a scan of four demo domains: two rows of the wall are finished and two are waiting') }}">
+    <img src="{{ img }}cli.png" width="{{ cli_size[0] }}" height="{{ cli_size[1] }}" loading="lazy" alt="{{ _('The same demo domains in the terminal, one row of blocks each, with grade and score') }}">
   </div>
 </div></section>
 
 <section class="band" aria-labelledby="checks-h"><div class="page split">
   <div class="aside">
-    <h2 id="checks-h">{{ check_count }} checks, all passive</h2>
-    <p>Torreón only makes requests that a browser or a mail server would make.</p>
+    <h2 id="checks-h">{{ _("{n} checks, all passive", n=check_count) }}</h2>
+    <p>{{ _("Torreon only makes requests that a browser or a mail server would make.") }}</p>
   </div>
   <dl class="areas">
   {% for a in scope %}
-    <div><dt>{{ a.name }}</dt><dd>{% for c in a.checks %}{{ c.title }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
+    <div><dt>{{ _(a.name) }}</dt><dd>{% for c in a.checks %}{{ _(c.title) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
   {% endfor %}
   </dl>
 </div></section>
 
 <section id="install" class="band" aria-labelledby="install-h"><div class="page split">
   <div class="aside">
-    <h2 id="install-h">Install it</h2>
-    <p>You need Python 3.10 or newer and Git. Only scan domains you own or have permission to review.</p>
+    <h2 id="install-h">{{ _("Install it") }}</h2>
+    <p>{{ _("You need Python 3.10 or newer and Git. Only scan domains you own or have permission to review.") }}</p>
   </div>
   <div class="steps">
     <pre class="mono"><code>pip install git+{{ repo_url }}
 python -m torreon serve</code></pre>
-    <p>The second command opens the app in your browser. To stay in the terminal, use <code>python -m torreon scan yourdomain.com</code>.</p>
+    <p>{{ _("The second command opens the app in your browser. To stay in the terminal, use {command}.", command=markup("<code>python -m torreon scan %s</code>")|format(_("yourdomain.com") ~ ("" if language() == "en" else " --lang " ~ language()))) }}</p>
   </div>
 </div></section>
 
 <section class="band" aria-labelledby="limits-h"><div class="page split">
-  <div class="aside"><h2 id="limits-h">What it will not tell you</h2></div>
+  <div class="aside"><h2 id="limits-h">{{ _("What it will not tell you") }}</h2></div>
   <ul class="limits">
-    <li><b>Whether a site is secure.</b> A good grade means these {{ check_count }} checks went well, nothing more.</li>
-    <li><b>What a penetration test would find.</b> It does not scan ports, send payloads or log in.</li>
-    <li><b>What happens behind the home page.</b> Other pages, source code and internal systems are out of sight.</li>
+    <li><b>{{ _("Whether a site is secure.") }}</b> {{ _("A good grade means these {n} checks went well, nothing more.", n=check_count) }}</li>
+    <li><b>{{ _("What a penetration test would find.") }}</b> {{ _("It does not scan ports, send payloads or log in.") }}</li>
+    <li><b>{{ _("What happens behind the home page.") }}</b> {{ _("Other pages, source code and internal systems are out of sight.") }}</li>
   </ul>
 </div></section>
 </main>
 <footer class="sitefoot"><div class="page">
-  <p>Made by <a href="https://deezrespect.github.io">Joaquín Hernández</a>. <a href="{{ repo_url }}/blob/main/LICENSE">MIT license</a>.</p>
-  <p><a href="{{ repo_url }}/issues">Report a problem or suggest a check</a></p>
+  <p>{{ _("Made by {name}.", name=markup('<a href="https://deezrespect.github.io">Joaquín Hernández</a>')) }} <a href="{{ repo_url }}/blob/main/LICENSE">{{ _("MIT license") }}</a>.</p>
+  <p><a href="{{ repo_url }}/issues">{{ _("Report a problem or suggest a check") }}</a></p>
 </div></footer>
+<script type="application/json" id="demo">{{ demo }}</script>
+<script>
+{{ script }}
+</script>
 </body>
 </html>

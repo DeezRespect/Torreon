@@ -2,9 +2,9 @@
 <section id="wall" class="wall-section" aria-labelledby="wall-h">
 <div class="page">
   <div class="wall-intro">
-    <h2 id="wall-h">{{ "Where the wall is open" if gaps else "No gaps in the wall" }}</h2>
-    <p>{% if rows|length > 1 %}Each row is a domain and each block is a check.{% else %}Each block is a check.{% endif %} A full block is a control in place. A broken block is an issue, and the deeper the break, the more severe it is.{% if rows|length > 1 %} The weakest domain comes first.{% endif %}</p>
+    <h2 id="wall-h">{{ _("Where the wall is open") if tally.issues|sum(attribute=1) else _("No gaps in the wall") }}</h2>
+    <p>{% if rows|length > 1 %}{{ _("Each row is a domain and each block is a check.") }}{% else %}{{ _("Each block is a check.") }}{% endif %} {{ _("A full block is a control in place. A broken block is an issue, and the deeper the break, the more severe it is.") }}{% if tally.accepted %} {{ _("A hole with boards across it is an accepted risk.") }}{% endif %}{% if changes %} {{ _("Since {date}, greener blocks were fixed and outlined ones are new or worse.", date=markup("<span class=\"nb\">%s</span>")|format(changes.since)) }}{% endif %}{% if rows|length > 1 %} {{ _("The weakest domain comes first.") }}{% endif %}</p>
   </div>
-  {{ wall_table(scope, rows, check_count, "Result of every check on every domain", affected) }}
+  {{ wall_table(scope, rows, check_count, _("Result of every check on every domain"), affected) }}
 </div>
 </section>

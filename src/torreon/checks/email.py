@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from ..controls import EMAIL, GOVERNANCE
+from ..i18n import Msg
 from ..models import Category, Finding, Severity
 from .base import ScanContext, check, finding, ok
 
@@ -25,7 +26,7 @@ def spf(ctx: ScanContext) -> list[Finding]:
                 "No SPF record",
                 E,
                 Severity.MEDIUM,
-                f"No v=spf1 TXT record on {ctx.domain}; anyone can claim to send mail from it.",
+                Msg("No v=spf1 TXT record on {domain}; anyone can claim to send mail from it.", domain=ctx.domain),
                 rec,
                 EMAIL,
             )
@@ -37,7 +38,7 @@ def spf(ctx: ScanContext) -> list[Finding]:
                 "Multiple SPF records",
                 E,
                 Severity.MEDIUM,
-                f"{len(spf)} SPF records found, which is a permanent error (RFC 7208 §3.2).",
+                Msg("{n} SPF records found, which is a permanent error (RFC 7208 §3.2).", n=len(spf)),
                 "Merge them into a single record.",
                 EMAIL,
             )
@@ -75,18 +76,18 @@ def spf(ctx: ScanContext) -> list[Finding]:
                 "EML-001", "SPF has no 'all' mechanism", E, Severity.LOW, value, "End the record with '-all' or '~all'.", EMAIL
             )
         ]
-    return [ok("EML-001", f"SPF record ends in {qualifier}all", E, value, EMAIL)]
+    return [ok("EML-001", Msg("SPF record ends in {ending}", ending=f"{qualifier}all"), E, value, EMAIL)]
 
 
 @check("EML-002", "DMARC policy", E, "A DMARC record exists with an enforcing policy (quarantine or reject).")
 def dmarc(ctx: ScanContext) -> list[Finding]:
-    records = ctx.txt(f"_dmarc.{ctx.domain}")
-    if records is None:
+    found = _dmarc_record(ctx)
+    if found is None:
         return []
-    dmarc = [r for r in records if r.lower().startswith("v=dmarc1")]
+    record, owner = found
     has_mx = bool(ctx.mx())
     rec = "Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>' and move to p=reject once reports are clean."
-    if not dmarc:
+    if not record:
         sev = Severity.HIGH if has_mx else Severity.MEDIUM
         return [
             finding(
@@ -94,16 +95,21 @@ def dmarc(ctx: ScanContext) -> list[Finding]:
                 "No DMARC record",
                 E,
                 sev,
-                f"No v=DMARC1 record at _dmarc.{ctx.domain}." + (" The domain receives email (MX present)." if has_mx else ""),
+                Msg("No v=DMARC1 record at {name}. The domain receives email (MX present).", name=f"_dmarc.{ctx.domain}")
+                if has_mx
+                else Msg("No v=DMARC1 record at {name}.", name=f"_dmarc.{ctx.domain}"),
                 rec,
                 EMAIL,
             )
         ]
-    tags = _tags(dmarc[0])
-    policy = tags.get("p", "").lower()
+    tags = _tags(record)
+    inherited = owner != ctx.domain
+    # A parent record can set a separate policy for subdomains in sp=.
+    policy = (tags.get("sp") if inherited and tags.get("sp") else tags.get("p", "")).lower()  # type: ignore[union-attr]
+    seen = Msg("Inherited from {owner}: {record}", owner=owner, record=record) if inherited else record
     out: list[Finding] = []
     if policy in ("quarantine", "reject"):
-        out.append(ok("EML-002", f"DMARC enforced (p={policy})", E, dmarc[0], EMAIL))
+        out.append(ok("EML-002", Msg("DMARC enforced (p={policy})", policy=policy), E, seen, EMAIL))
     else:
         out.append(
             finding(
@@ -111,12 +117,12 @@ def dmarc(ctx: ScanContext) -> list[Finding]:
                 "DMARC is monitoring only (p=none)",
                 E,
                 Severity.MEDIUM,
-                dmarc[0],
+                seen,
                 "Move to p=quarantine, then p=reject, after reviewing aggregate reports.",
                 EMAIL,
             )
         )
-    if "rua" not in tags:
+    if "rua" not in tags and not inherited:
         out.append(
             finding(
                 "EML-002",
@@ -129,6 +135,25 @@ def dmarc(ctx: ScanContext) -> list[Finding]:
             )
         )
     return out
+
+
+def _dmarc_record(ctx: ScanContext) -> tuple[str, str] | None:
+    """The record that applies to the domain and who publishes it.
+
+    A subdomain without its own record uses the one of a parent domain, so walk
+    up to the last two labels. ("", "") means that nobody publishes one, and None
+    that a lookup failed before an answer was found.
+    """
+    labels = ctx.domain.split(".")
+    for i in range(max(1, len(labels) - 1)):
+        owner = ".".join(labels[i:])
+        records = ctx.txt(f"_dmarc.{owner}")
+        if records is None:
+            return None
+        for r in records:
+            if r.lower().startswith("v=dmarc1"):
+                return r, owner
+    return "", ""
 
 
 @check("EML-003", "Mail exchangers", E, "Records whether the domain receives email (context for other checks).")
@@ -165,8 +190,9 @@ def security_txt(ctx: ScanContext) -> list[Finding]:
                 "No security.txt",
                 G,
                 Severity.LOW,
-                f"/.well-known/security.txt answered HTTP {resp.status}"
-                + (" but has no Contact field." if resp.status == 200 else "."),
+                "The file exists but has no Contact field."
+                if resp.status == 200
+                else Msg("/.well-known/security.txt answered HTTP {status}.", status=resp.status),
                 rec,
                 GOVERNANCE,
             )

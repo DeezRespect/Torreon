@@ -5,7 +5,7 @@ implementation performs *passive, public* requests (one TLS handshake, a few
 GET requests, DNS lookups). Tests inject a fake transport, so the suite never
 touches the network.
 
-Torreón assesses public sites, so :class:`LiveTransport` only connects to public
+Torreon assesses public sites, so :class:`LiveTransport` only connects to public
 addresses. The check runs on the resolved address right before connecting to it,
 which also covers redirects and names that change their answer between lookups.
 """
@@ -23,15 +23,25 @@ from typing import Any, Protocol
 from urllib.parse import urlsplit
 
 from . import __version__
+from .i18n import Msg
 
-USER_AGENT = f"Torreon/{__version__} (+https://github.com/DeezRespect/torreon; passive security posture check)"
+USER_AGENT = f"Torreon/{__version__} (+https://github.com/DeezRespect/Torreon; passive security posture check)"
 
 
 class TransportError(Exception):
     """Raised when a host cannot be reached or a lookup fails."""
 
 
-PRIVATE_NOTE = "is a private or local address, so Torreón did not contact it"
+def _reason(exc: Exception) -> str:
+    # The most common failure, and the only one worded the same on every system.
+    return Msg("timed out") if isinstance(exc, TimeoutError) else str(exc)
+
+
+def _tls_failure(host: str, port: int, exc: Exception) -> TransportError:
+    return TransportError(Msg("TLS handshake with {target} failed: {reason}", target=f"{host}:{port}", reason=_reason(exc)))
+
+
+PRIVATE_NOTE = "is a private or local address, so Torreon did not contact it"
 
 
 class PrivateAddress(TransportError):
@@ -128,7 +138,7 @@ class LiveTransport:
         found = [(family, addr) for family, *_, addr in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)]
         usable = [x for x in found if self.allow_private or is_public(str(x[1][0]))]
         if found and not usable:
-            raise PrivateAddress(f"{host}: {found[0][1][0]} {PRIVATE_NOTE}")
+            raise PrivateAddress(Msg("{host}: {address} " + PRIVATE_NOTE, host=host, address=found[0][1][0]))
         error: OSError = OSError("no address found")
         for family, addr in usable:
             sock = socket.socket(family, socket.SOCK_STREAM)
@@ -158,7 +168,7 @@ class LiveTransport:
             hostname_valid = exc.verify_code != 62
             chain_valid = exc.verify_code == 62
         except (OSError, ssl.SSLError) as exc:
-            raise TransportError(f"TLS handshake with {host}:{port} failed: {exc}") from exc
+            raise _tls_failure(host, port, exc) from exc
 
         # Retry without verification to still collect certificate details.
         ctx = ssl.create_default_context()
@@ -172,7 +182,7 @@ class LiveTransport:
                 der = tls.getpeercert(binary_form=True)
                 return self._describe_der(tls, der, chain_valid, hostname_valid, verify_error)
         except (OSError, ssl.SSLError) as exc:
-            raise TransportError(f"TLS handshake with {host}:{port} failed: {exc}") from exc
+            raise _tls_failure(host, port, exc) from exc
 
     @staticmethod
     def _describe(tls: ssl.SSLSocket, chain_valid: bool, hostname_valid: bool, err: str) -> TLSInfo:
@@ -234,7 +244,7 @@ class LiveTransport:
             conn_cls = _HTTPSConnection if parts.scheme == "https" else _HTTPConnection
             conn = conn_cls(parts.hostname or "", parts.port or conn_cls.default_port, self._open)
         except (ValueError, http.client.InvalidURL) as exc:
-            raise TransportError(f"GET {url} failed: {exc}") from exc
+            raise TransportError(Msg("GET {target} failed: {reason}", target=url, reason=str(exc))) from exc
         path = parts.path or "/"
         if parts.query:
             path += "?" + parts.query
@@ -246,7 +256,7 @@ class LiveTransport:
             cookies = tuple(v for k, v in resp.getheaders() if k.lower() == "set-cookie")
             return HTTPResponse(url, resp.status, headers, cookies, resp.getheader("Location"), body)
         except (OSError, http.client.HTTPException, ssl.SSLError, UnicodeError) as exc:
-            raise TransportError(f"GET {url} failed: {exc}") from exc
+            raise TransportError(Msg("GET {target} failed: {reason}", target=url, reason=_reason(exc))) from exc
         finally:
             conn.close()
 
@@ -269,7 +279,7 @@ class LiveTransport:
         except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
             return []
         except dns.exception.DNSException as exc:
-            raise TransportError(f"TXT lookup for {name} failed: {exc}") from exc
+            raise TransportError(Msg("TXT lookup for {target} failed: {reason}", target=name, reason=str(exc))) from exc
         return [b"".join(r.strings).decode("utf-8", "replace") for r in answer]
 
     def mx(self, name: str) -> list[str]:
@@ -281,7 +291,7 @@ class LiveTransport:
         except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
             return []
         except dns.exception.DNSException as exc:
-            raise TransportError(f"MX lookup for {name} failed: {exc}") from exc
+            raise TransportError(Msg("MX lookup for {target} failed: {reason}", target=name, reason=str(exc))) from exc
         return sorted(str(r.exchange).rstrip(".") for r in answer)
 
 

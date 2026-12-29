@@ -2,10 +2,13 @@
 {% include "components/verdict.html.j2" %}
 {% include "components/index.html.j2" %}
 {% if rows %}{% include "components/wall.html.j2" %}{% endif %}
+{% if changes %}{% include "components/changes.html.j2" %}{% endif %}
+{% if scenarios %}{% include "components/today.html.j2" %}{% endif %}
 {% if plan_major or plan_minor %}{% include "components/plan.html.j2" %}{% endif %}
+{% if accepted %}{% include "components/accepted.html.j2" %}{% endif %}
 {% if dossiers %}
 <section id="domains" class="dossiers" aria-labelledby="domains-h">
-  <h2 id="domains-h" class="page">{{ "Findings" if dossiers|length == 1 else "Findings by domain" }}</h2>
+  <h2 id="domains-h" class="page">{{ _("Findings") if dossiers|length == 1 else _("Findings by domain") }}</h2>
   {% for v in dossiers %}{% include "components/dossier.html.j2" %}{% endfor %}
 </section>
 {% endif %}

@@ -99,7 +99,3 @@ WHY_FINDING = {
 
 def why(f: Finding) -> str:
     return WHY_FINDING.get(f.title) or WHY.get(f.check_id, "")
-
-
-def short_name(check_id: str, title: str) -> str:
-    return SHORT_NAMES.get(check_id, title)

@@ -1,0 +1,38 @@
+{# What changed since an earlier scan. The evidence of both scans is side by side. #}
+{% from "components/_macros.html.j2" import block, change_rows, evolution, grade_step %}
+<section id="changes" class="changes" aria-labelledby="changes-h">
+<div class="page split">
+  <div class="aside">
+    <h2 id="changes-h">{{ _("What changed since {date}", date=markup("<span class=\"nb\">%s</span>")|format(changes.since)) }}</h2>
+    <p>{{ _("An issue only counts as fixed when its check ran again and no longer finds it.") }}</p>
+    {% if changes.version %}<p>{{ _("The earlier report was made with Torreon {version}. A check that improved between versions can look like a change on the site.", version=changes.version) }}</p>{% endif %}
+  </div>
+  <div>
+    {% if changes.trend %}<p class="trend">{{ changes.trend }}</p>{% endif %}
+    {{ evolution(changes.points) }}
+    {% if changes.stopped or changes.opened %}
+    <ul class="turned">
+      {% for c in changes.opened %}<li>{{ block("high") }}<span><b>{{ _("Now possible:") }}</b> {{ _(c.title) }} <span class="id">{{ c.domains|join(", ") }}</span></span></li>{% endfor %}
+      {% for c in changes.stopped %}<li>{{ block("fixed") }}<span><b>{{ _("No longer possible:") }}</b> {{ _(c.title) }} <span class="id">{{ c.domains|join(", ") }}</span></span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% for g in changes.groups %}
+    {% set shown = 3 if g.status == "unverified" else 10 %}
+    <div class="group">
+      <h3>{{ block("fixed" if g.status == "fixed" else "unknown" if g.status == "unverified" else g.rows[0].state) }}{{ _(g.name) }} <span class="id">{{ g.rows|length }}</span></h3>
+      <p class="note">{{ _(g.note) }}</p>
+      {{ change_rows(g.rows[:shown], g.status) }}
+      {% if g.rows|length > shown %}<details><summary>{{ _("{n} more", n=g.rows|length - shown) }}</summary>{{ change_rows(g.rows[shown:], g.status) }}</details>{% endif %}
+    </div>
+    {% endfor %}
+    {% if changes.scores %}
+    <table class="sheet moves">
+      <caption>{{ _("Grades that moved") }}</caption>
+      <thead><tr><th scope="col">{{ _("Domain") }}</th><th scope="col" class="n">{{ changes.since }}</th><th scope="col" class="n">{{ _("Now") }}</th></tr></thead>
+      <tbody>{% for m in changes.scores %}<tr><th scope="row" class="mono">{{ m.domain }}</th><td class="n" data-l="{{ changes.since }}">{{ grade_step(m.was) or _("none") }}</td><td class="n" data-l="{{ _('Now') }}">{{ grade_step(m.now) or _("none") }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    <p class="note">{{ _n(changes.same, "{n} issue is the same as last time.", "{n} issues are the same as last time.") }}{% if changes.missing %} {{ _("Not scanned this time: {domains}.", domains=changes.missing[:10]|join(", ") ~ (" …" if changes.missing|length > 10 else "")) }}{% endif %}</p>
+  </div>
+</div>
+</section>

@@ -1,0 +1,31 @@
+{# The simulator: tick repairs and watch the wall close. #}
+{% extends "app/base.html.j2" %}
+{% from "components/_macros.html.j2" import block %}
+{% block title %}{{ _("Try the repairs") }}, Torreon{% endblock %}
+{% block main %}
+<form id="repairs" method="post" action="/scans/{{ job.id }}/repairs">
+<header class="running"><div class="page">
+  <div>
+    <h1>{{ _("Close the wall") }}</h1>
+    <p class="lede">{{ _("Tick what you plan to fix and see how the wall, the grades and the open cases would change. Nothing is sent to the sites.") }}</p>
+  </div>
+  <a class="button ghost" href="/scans/{{ job.id }}">{{ _("Back to the report") }}</a>
+</div></header>
+<div id="result" aria-live="polite">
+{% include "app/_repairs.html.j2" %}
+</div>
+<section class="choices"><div class="page split">
+  <div class="aside">
+    <h2>{{ _("Repairs") }}</h2>
+    <p class="presets"><button class="ghost" name="preset" value="major">{{ _("The main ones") }}</button> <button class="ghost" name="preset" value="all">{{ _("All") }}</button> <button class="ghost" name="preset" value="none">{{ _("None") }}</button></p>
+  </div>
+  <fieldset>
+    <legend class="vh">{{ _("Repairs") }}</legend>
+    {% for g in fixes %}
+    <label class="tick"><input type="checkbox" name="fix" value="{{ g.title }}" data-main="{{ 0 if g.severity.value == "low" else 1 }}"{% if g.title in chosen %} checked{% endif %}><span>{{ _(g.title) }}</span><span class="hint">{{ block(g.severity.value) }}{{ plural_domains(g.domains|length) }}</span></label>
+    {% endfor %}
+    <noscript><button type="submit">{{ _("Show the result") }}</button></noscript>
+  </fieldset>
+</div></section>
+</form>
+{% endblock %}

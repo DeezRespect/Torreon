@@ -1,14 +1,16 @@
 {% extends "app/base.html.j2" %}
-{% block title %}{{ headline }}, Torreón{% endblock %}
+{% block title %}{{ headline }}, Torreon{% endblock %}
 {% block main %}
 <div class="exports"><div class="page">
-  <p>{% if r.organization %}<b>{{ r.organization }}</b>, {% endif %}<time datetime="{{ r.started_at.isoformat() }}">{{ r.started_at.strftime('%Y-%m-%d, %H:%M') }} UTC</time>. {{ job.targets|length|plural("domain") }} in {{ "%.1f"|format(job.seconds) }} s, {{ job.requests|plural("request") }}.</p>
-  <ul aria-label="Download this report">
-    <li>Download</li>
+  <p>{% if r.organization %}<b>{{ r.organization }}</b>, {% endif %}<time datetime="{{ r.started_at.isoformat() }}">{{ r.started_at.strftime('%Y-%m-%d, %H:%M') }} UTC</time>. {{ _n(job.requests, "{domains} in {seconds} s, {n} request.", "{domains} in {seconds} s, {n} requests.", domains=plural_domains(job.targets|length), seconds="%.1f"|format(job.seconds)) }}</p>
+  <ul aria-label="{{ _('Download this report') }}">
+    <li>{{ _("Download") }}</li>
     <li><a href="/scans/{{ job.id }}/report.html" download>HTML</a></li>
     <li><a href="/scans/{{ job.id }}/report.json" download>JSON</a></li>
     <li><a href="/scans/{{ job.id }}/report.csv" download>CSV</a></li>
     <li><a href="/scans/{{ job.id }}/report.md" download>Markdown</a></li>
+    <li><form method="post" action="/scans/{{ job.id }}/again"><button class="ghost" data-busy="{{ _('Starting scan') }}">{{ _("Check again and compare") }}</button></form></li>
+    {% if plan_major or plan_minor %}<li class="try"><a class="button" href="/scans/{{ job.id }}/repairs">{{ _("Try the repairs") }}</a></li>{% endif %}
   </ul>
 </div></div>
 {% include "components/body.html.j2" %}

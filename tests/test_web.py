@@ -120,7 +120,7 @@ def test_full_flow_from_form_to_report_and_exports(app, gate):
     assert [d["domain"] for d in json.loads(body)["domains"]] == ["weak.example", "good.example"]
     assert app("GET", f"{path}/report.html")[2].startswith("<!DOCTYPE html>")
     assert app("GET", f"{path}/report.csv")[2].startswith("domain,check_id")
-    assert app("GET", f"{path}/report.md")[2].startswith("# Torreón")
+    assert app("GET", f"{path}/report.md")[2].startswith("# Security posture report")
 
 
 def test_progress_lists_the_requests_that_were_made(app, gate):
@@ -141,7 +141,7 @@ def test_progress_lists_the_requests_that_were_made(app, gate):
 def test_partial_scan_shows_only_the_chosen_area(app, gate):
     gate.set()
     page = app.finished(app.scan("weak.example", areas=[("only", "email")]))
-    assert "This scan ran 3 of 16 checks: email authentication." in page
+    assert "This scan ran 3 of 16 checks. Areas: Email authentication." in page
     assert "HSTS" not in page
 
 
@@ -161,7 +161,7 @@ def test_form_errors_keep_what_was_typed(app, form, message):
 
 def test_preview_draws_one_row_per_valid_domain(app):
     body = app("POST", "/plot", [("domains", "good.example\nnope"), ("only", "email")])[2]
-    assert "1 domain, 3 checks" in body and body.count("is-pending") == 3
+    assert "1 domain. 3 checks" in body and body.count("is-pending") == 3
     assert "Not a valid domain:" in body and "<html" not in body
     assert "Choose at least one thing" in app("POST", "/plot", [("domains", "good.example")])[2]
 
@@ -206,7 +206,7 @@ def test_assets_are_served(app):
         conn.request("GET", url)
         assert conn.getresponse().status == 200
         conn.close()
-    assert "What Torreón checks" in app("GET", "/checks")[2]
+    assert "What Torreon checks" in app("GET", "/checks")[2]
 
 
 def test_the_app_passes_its_own_header_checks(app):
@@ -277,3 +277,91 @@ def test_long_lists_are_refused_before_scanning(app):
     assert status == 422 and "up to 200 domains and this list has 201" in body
     preview = app("POST", "/plot", [("domains", many), *ALL])[2]
     assert "201 domains" in preview and preview.count('<tr role="row">') == 12
+
+
+def test_simulator_closes_the_wall_with_the_chosen_repairs(app, gate):
+    gate.set()
+    path = app.scan("weak.example\ngood.example")
+    page = app.finished(path)
+    assert f'href="{path}/repairs"' in page
+    page = app("GET", f"{path}/repairs")[2]
+    assert "Close the wall" in page and "is-fixed" in page  # starts with the main repairs
+    nothing = app("POST", f"{path}/repairs/result", [])[2]
+    assert "is-fixed" not in nothing and "<b>50</b>" in nothing and "<html" not in nothing
+    everything = app("POST", f"{path}/repairs", [("preset", "all")])[2]
+    assert "<b>100</b>" in everything and "stopped" in everything
+    one = app("POST", f"{path}/repairs/result", [("fix", "No DMARC record"), ("fix", "<script>")])[2]
+    assert one.count("is-fixed") == 1 and "<script>" not in one
+    assert app("POST", "/scans/missing/repairs", [])[0] == 404
+
+
+def test_simulator_waits_for_the_scan(app, gate):
+    path = app.scan("weak.example")
+    assert app("GET", f"{path}/repairs")[0] == 409
+
+
+def test_language_can_be_changed_and_never_leaves_the_app(app):
+    assert '<html lang="en">' in app("GET", "/")[2]
+    assert '<html lang="es">' in app("GET", "/", headers={"Accept-Language": "es-AR,es;q=0.9,en;q=0.8"})[2]
+    assert '<html lang="en">' in app("GET", "/", headers={"Accept-Language": "de-DE,es;q=0.9"})[2]
+    status, headers, _ = app("GET", "/language/es?to=/checks")
+    assert status == 303 and headers["location"] == "/checks"
+    cookie = headers["set-cookie"].split(";")[0]
+    assert "Qué revisa Torreon" in app("GET", "/checks", headers={"Cookie": cookie, "Accept-Language": "en"})[2]
+    for target in ("//evil.example", "https://evil.example", "/\\evil.example", "/checks%0d%0aX:1"):
+        assert app("GET", f"/language/es?to={target}")[1]["location"] == "/"
+    assert app("GET", "/language/xx")[0] == 404
+
+
+def test_accepted_risks_and_regulations_reach_the_report(app, gate):
+    gate.set()
+    accepted = """[[accepted]]
+domain = "weak.example"
+issue = "No security.txt"
+reason = "Handled by <b>phone</b>"
+owner = "IT"
+expires = 2999-01-01"""
+    form = [("domains", "weak.example"), ("norms", "ar"), ("norms", "xx"), ("accepted", accepted), *ALL]
+    path = app("POST", "/scans", form)[1]["location"]
+    page = app.finished(path)
+    assert "Handled by &lt;b&gt;phone" in page and "is-low accepted" in page
+    assert "DA 641/2021" in page and "Directriz 6" in page
+    assert "DA 641/2021" in app("GET", f"{path}/report.csv")[2]
+    status, _, body = app("POST", "/scans", [("domains", "weak.example"), ("accepted", "[[accepted]]"), *ALL])
+    assert status == 422 and "Accepted risk 1 needs: domain, issue, reason, owner, expires." in body
+
+
+def test_a_scan_can_be_repeated_and_compared(app, gate):
+    path = app.scan("weak.example\ngood.example", org="ACME")
+    assert app("POST", f"{path}/again", [])[0] == 404  # nothing to compare with yet
+    gate.set()
+    assert "What changed since" not in app.finished(path)
+    status, headers, _ = app("POST", f"{path}/again", [])
+    assert status == 303 and headers["location"] != path
+    page = app.finished(headers["location"])
+    assert "What changed since" in page and "Nothing changed since" in page and "ACME" in page
+    assert app("POST", f"{path}/again", [], {"Origin": "https://evil.example"})[0] == 403
+    assert app("POST", "/scans/missing/again", [])[0] == 404
+
+
+def test_repeating_a_scan_respects_the_limit(app, gate):
+    gate.set()
+    path = app.scan("good.example")
+    app.finished(path)
+    gate.clear()
+    for _ in range(MAX_ACTIVE):
+        app.scan("good.example")
+    status, _, body = app("POST", f"{path}/again", [])
+    assert status == 429 and "already running 3 scans" in body
+
+
+def test_a_saved_report_can_be_the_earlier_scan(app, gate):
+    gate.set()
+    path = app.scan("weak.example\ngood.example")
+    app.finished(path)
+    saved = app("GET", f"{path}/report.json")[2]
+    form = [("domains", "weak.example\nnew.example"), ("before", saved), *ALL]
+    page = app.finished(app("POST", "/scans", form)[1]["location"])
+    assert "What changed since" in page and "Not scanned this time: good.example." in page
+    status, _, body = app("POST", "/scans", [("domains", "weak.example"), ("before", "{<b>"), *ALL])
+    assert status == 422 and "This is not a JSON file." in body and "{&lt;b&gt;" in body

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from ..controls import TRANSPORT
+from ..i18n import Msg
 from ..models import Category, Finding, Severity
 from .base import ScanContext, check, finding, ok
 
@@ -36,8 +37,13 @@ def certificate_validity(ctx: ScanContext) -> list[Finding]:
                 "Certificate does not match the hostname",
                 C,
                 Severity.HIGH,
-                f"Certificate subject '{tls.subject_cn}', SANs: {', '.join(tls.san[:6]) or 'none'}. {tls.verify_error}",
-                f"Issue a certificate that covers {ctx.domain}.",
+                Msg(
+                    "Certificate subject '{subject}', valid for: {names}. {error}",
+                    subject=tls.subject_cn,
+                    names=", ".join(tls.san[:6]) or Msg("none"),
+                    error=tls.verify_error,
+                ),
+                Msg("Issue a certificate that covers {domain}.", domain=ctx.domain),
                 TRANSPORT,
             )
         ]
@@ -48,12 +54,20 @@ def certificate_validity(ctx: ScanContext) -> list[Finding]:
                 "Untrusted certificate chain",
                 C,
                 Severity.CRITICAL,
-                f"Verification failed: {tls.verify_error or 'unknown reason'}.",
+                Msg("Verification failed: {reason}.", reason=tls.verify_error or Msg("unknown reason")),
                 "Install a certificate from a publicly trusted CA and serve the full intermediate chain.",
                 TRANSPORT,
             )
         ]
-    return [ok("TRN-001", "Trusted certificate that matches the hostname", C, f"Issued by {tls.issuer}.", TRANSPORT)]
+    return [
+        ok(
+            "TRN-001",
+            "Trusted certificate that matches the hostname",
+            C,
+            Msg("Issued by {issuer}.", issuer=tls.issuer),
+            TRANSPORT,
+        )
+    ]
 
 
 @check("TRN-002", "Certificate expiry", C, "Flags expired certificates and those expiring within 30 days.")
@@ -71,7 +85,7 @@ def certificate_expiry(ctx: ScanContext) -> list[Finding]:
                 "Certificate has expired",
                 C,
                 Severity.CRITICAL,
-                f"Expired on {date} ({-days} days ago).",
+                Msg("Expired on {date} ({days} days ago).", date=date, days=-days),
                 rec,
                 TRANSPORT,
             )
@@ -83,7 +97,7 @@ def certificate_expiry(ctx: ScanContext) -> list[Finding]:
                 "Certificate expires in less than 14 days",
                 C,
                 Severity.HIGH,
-                f"Expires on {date} ({days} days left).",
+                Msg("Expires on {date} ({days} days left).", date=date, days=days),
                 rec,
                 TRANSPORT,
             )
@@ -95,12 +109,20 @@ def certificate_expiry(ctx: ScanContext) -> list[Finding]:
                 "Certificate expires in less than 30 days",
                 C,
                 Severity.MEDIUM,
-                f"Expires on {date} ({days} days left).",
+                Msg("Expires on {date} ({days} days left).", date=date, days=days),
                 rec,
                 TRANSPORT,
             )
         ]
-    return [ok("TRN-002", "Certificate is not close to expiry", C, f"Valid until {date} ({days} days left).", TRANSPORT)]
+    return [
+        ok(
+            "TRN-002",
+            "Certificate is not close to expiry",
+            C,
+            Msg("Valid until {date} ({days} days left).", date=date, days=days),
+            TRANSPORT,
+        )
+    ]
 
 
 @check("TRN-003", "Modern TLS protocol", C, "The server negotiates TLS 1.2 or newer.")
@@ -112,15 +134,27 @@ def tls_protocol(ctx: ScanContext) -> list[Finding]:
         return [
             finding(
                 "TRN-003",
-                f"Outdated protocol negotiated ({tls.protocol})",
+                Msg("Outdated protocol negotiated ({protocol})", protocol=tls.protocol),
                 C,
                 Severity.HIGH,
-                f"Best protocol offered to a modern client: {tls.protocol}, cipher {tls.cipher}.",
+                Msg(
+                    "Best protocol offered to a modern client: {protocol}, cipher {cipher}.",
+                    protocol=tls.protocol,
+                    cipher=tls.cipher,
+                ),
                 "Enable TLS 1.2 and 1.3 and disable TLS 1.0/1.1 (deprecated by RFC 8996).",
                 TRANSPORT,
             )
         ]
-    return [ok("TRN-003", f"Negotiates {tls.protocol}", C, f"Cipher suite: {tls.cipher}.", TRANSPORT)]
+    return [
+        ok(
+            "TRN-003",
+            Msg("Negotiates {protocol}", protocol=tls.protocol),
+            C,
+            Msg("Cipher suite: {cipher}.", cipher=tls.cipher),
+            TRANSPORT,
+        )
+    ]
 
 
 @check("TRN-004", "HTTP redirects to HTTPS", C, "Plain-HTTP requests are redirected to HTTPS.")
@@ -134,15 +168,19 @@ def https_redirect(ctx: ScanContext) -> list[Finding]:
         ]
     loc = resp.location or ""
     if resp.status in (301, 302, 307, 308) and loc.startswith("https://"):
-        sev_note = "" if resp.status in (301, 308) else " (temporary redirect; prefer 301/308)"
-        return [ok("TRN-004", "HTTP redirects to HTTPS", C, f"HTTP {resp.status} → {loc}{sev_note}", TRANSPORT)]
+        seen = f"HTTP {resp.status} → {loc}"
+        if resp.status not in (301, 308):
+            seen = Msg("{seen} (temporary redirect; prefer 301/308)", seen=seen)
+        return [ok("TRN-004", "HTTP redirects to HTTPS", C, seen, TRANSPORT)]
     return [
         finding(
             "TRN-004",
             "HTTP does not redirect to HTTPS",
             C,
             Severity.HIGH,
-            f"http://{ctx.domain}/ answered {resp.status}" + (f" → {loc}" if loc else " without redirecting."),
+            Msg("{url} answered {status} and pointed to {target}.", url=f"http://{ctx.domain}/", status=resp.status, target=loc)
+            if loc
+            else Msg("{url} answered {status} without redirecting.", url=f"http://{ctx.domain}/", status=resp.status),
             "Return a 301 redirect from every HTTP URL to its HTTPS equivalent.",
             TRANSPORT,
         )

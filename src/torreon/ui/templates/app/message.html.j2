@@ -1,10 +1,10 @@
 {% extends "app/base.html.j2" %}
-{% block title %}{{ heading }}, Torreón{% endblock %}
+{% block title %}{{ heading }}, Torreon{% endblock %}
 {% block main %}
 <section class="message"><div class="page">
   <h1>{{ heading }}</h1>
   <p class="lede">{{ text }}</p>
   {% if detail %}<pre class="mono">{{ detail }}</pre>{% endif %}
-  <p><a class="button" href="/">New scan</a></p>
+  <p><a class="button" href="/">{{ _("New scan") }}</a></p>
 </div></section>
 {% endblock %}

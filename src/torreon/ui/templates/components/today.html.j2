@@ -1,0 +1,23 @@
+{# What the issues allow when they are read together. #}
+{% from "components/_macros.html.j2" import block, scenario %}
+{% set opened = scenarios|selectattr("open")|list %}
+{% set shut = scenarios|rejectattr("open")|list %}
+<section id="today" class="today" aria-labelledby="today-h">
+<div class="page split">
+  <div class="aside">
+    <h2 id="today-h">{{ _("What someone could do today") if opened else _("What someone could try, and what stops it") }}</h2>
+    <p>{{ _("Each case joins the issues that make it possible. Torreon works it out from the results and tries nothing against the site.") }}</p>
+  </div>
+  <div>
+    {% for c in opened %}
+    {{ scenario(c) }}
+    {% endfor %}
+    {% if shut %}
+    <div class="shut">
+      {% if opened %}<h3>{{ _("Already stopped") }}</h3>{% endif %}
+      <ul>{% for c in shut %}<li>{{ block("pass") }}<span>{{ _(c.s.title) }}{% if c.unknown %} <span class="id">{{ _n(c.unknown|length, "{n} domain could not be checked", "{n} domains could not be checked") }}</span>{% endif %}</span></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</section>

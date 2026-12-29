@@ -12,13 +12,19 @@
 .is-medium{--fill:76%;--edge:polygon(0 34%,22% 34%,22% 50%,56% 50%,56% 60%,80% 60%,80% 44%,100% 44%,100% 100%,0 100%)}
 .is-high{--fill:92%;--edge:polygon(0 62%,18% 62%,18% 76%,62% 76%,62% 84%,84% 84%,84% 70%,100% 70%,100% 100%,0 100%)}
 .is-critical{--fill:100%;--edge:polygon(0 88%,14% 88%,14% 95%,86% 95%,86% 90%,100% 90%,100% 100%,0 100%)}
+/* Stone laid in the simulator: new, so greener than the rest of the wall */
+.is-fixed{background:color-mix(in srgb,var(--ok) 42%,var(--sunk));border-top:3px solid var(--ok)}
+/* An accepted risk is still a hole. Someone put boards across it. */
+.accepted::before{content:"";position:absolute;z-index:1;inset:44% 0 14%;background:linear-gradient(var(--muted) 0 34%,transparent 34% 66%,var(--muted) 66%)}
+/* Something that was not there, or not this bad, in the scan it is compared with */
+.fresh{box-shadow:0 0 0 2px var(--text);z-index:1}
 .block>b{position:absolute;inset:.25rem .3rem auto auto;z-index:1;font-size:var(--t-tiny);line-height:1;font-weight:700}
 .is-critical>b,.is-high>b{inset-inline:0;text-align:center;top:.5rem}
 .block>b{color:var(--ink)}
 .is-low>b{color:var(--text)}
 a.block:hover{outline:2px solid var(--text);outline-offset:-2px}
 i.block{width:1.125rem;height:1.375rem;flex:none}
-i.is-pass{border-top-width:2px}
+i.is-pass,i.is-fixed{border-top-width:2px}
 .zero .block{opacity:.35}
 .sev{display:flex;align-items:center;gap:var(--s2);font-weight:650;font-size:var(--t-small);line-height:1.375rem;align-self:start}
 

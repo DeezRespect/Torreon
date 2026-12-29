@@ -99,7 +99,7 @@ def printed(encoding: str = "utf-8", width: int = 140, **sites: FakeTransport) -
     console = Console(file=io.TextIOWrapper(raw, encoding=encoding, errors="replace"), width=width, color_system=None)
     r = report(**sites)
     for d in r.domains:
-        print_domain(console, d)
+        print_domain(console, d, r)
     print_summary(console, r)
     console.file.flush()
     return raw.getvalue().decode(encoding)

@@ -5,7 +5,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .accepted import Acceptance
+    from .compare import Comparison
 
 
 class Severity(str, Enum):
@@ -74,6 +78,7 @@ class DomainReport:
     grade: str | None = None
     duration_ms: int = 0
     answered: bool = True
+    carried: list[Finding] = field(default_factory=list)  # last known results of checks that could not run
 
     @property
     def graded(self) -> bool:
@@ -83,6 +88,13 @@ class DomainReport:
     @property
     def issues(self) -> list[Finding]:
         return sorted((f for f in self.findings if not f.passed), key=lambda f: f.severity.rank)
+
+    @property
+    def ran(self) -> set[str]:
+        """IDs of the checks that got an answer."""
+        seen = {f.check_id for f in self.findings}
+        # Cookies are only reported when the site sets some, so their absence is an answer.
+        return seen | {"CKE-001"} if "HDR-001" in seen else seen
 
     @property
     def passed(self) -> list[Finding]:
@@ -101,6 +113,27 @@ class DomainReport:
             "summary": {s.value: self.count(s) for s in Severity if s is not Severity.INFO},
             "findings": [f.to_dict() for f in self.findings],
             "errors": self.errors,
+            "last_known": [f.to_dict() for f in self.carried],
+        }
+
+
+@dataclass(frozen=True)
+class Point:
+    """One earlier scan, reduced to the numbers that show how things evolve."""
+
+    when: datetime
+    average: int | None
+    graded: int  # domains behind the average
+    totals: dict[str, int]
+    cases: int  # scenarios open on at least one domain
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "started_at": self.when.isoformat(),
+            "average_score": self.average,
+            "graded_domains": self.graded,
+            "totals": self.totals,
+            "open_cases": self.cases,
         }
 
 
@@ -110,6 +143,9 @@ class ScanReport:
     tool_version: str
     started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     organization: str | None = None
+    accepted: list[Acceptance] = field(default_factory=list)
+    comparison: Comparison | None = None
+    history: list[Point] = field(default_factory=list)  # earlier scans, oldest first
 
     @property
     def average_score(self) -> int | None:
@@ -129,4 +165,6 @@ class ScanReport:
             "average_score": self.average_score,
             "totals": {s.value: self.total(s) for s in Severity if s is not Severity.INFO},
             "domains": [d.to_dict() for d in self.domains],
+            "accepted_risks": [a.to_dict() for a in self.accepted],
+            "history": [p.to_dict() for p in self.history],
         }

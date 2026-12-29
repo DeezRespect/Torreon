@@ -1,23 +1,24 @@
 {% from "components/_macros.html.j2" import mark %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ language() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>{% block title %}Torreón{% endblock %}</title>
+<title>{% block title %}Torreon{% endblock %}</title>
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/torreon.css">
 <script src="/assets/app.js" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body class="app">
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main">{{ _("Skip to the content") }}</a>
 <div class="appbar"><div class="page">
-  <a class="brand" href="/">{{ mark() }}Torreón</a>
-  <nav aria-label="Torreón"><ul>
-    <li><a href="/"{% if here == "home" %} aria-current="page"{% endif %}>New scan</a></li>
-    <li><a href="/checks"{% if here == "checks" %} aria-current="page"{% endif %}>Checks</a></li>
+  <a class="brand" href="/">{{ mark() }}Torreon</a>
+  <nav aria-label="Torreon"><ul>
+    <li><a href="/"{% if here == "home" %} aria-current="page"{% endif %}>{{ _("New scan") }}</a></li>
+    <li><a href="/checks"{% if here == "checks" %} aria-current="page"{% endif %}>{{ _("Checks") }}</a></li>
+    {% for code, name in languages.items() if code != language() %}<li><a href="/language/{{ code }}?to={{ path|urlencode }}" lang="{{ code }}" hreflang="{{ code }}">{{ name }}</a></li>{% endfor %}
   </ul></nav>
 </div></div>
 <main id="main" tabindex="-1">

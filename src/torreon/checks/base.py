@@ -60,7 +60,7 @@ class ScanContext:
                 self._cache[key] = loader()
             except TransportError as exc:
                 self._cache[key] = None
-                self.errors.append(str(exc))
+                self.errors.append(exc.args[0] if exc.args else str(exc))  # keeps a Msg translatable
         return self._cache[key]
 
     @property

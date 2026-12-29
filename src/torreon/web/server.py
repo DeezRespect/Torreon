@@ -17,16 +17,21 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from .. import __version__
+from ..accepted import InvalidAcceptance, parse
 from ..checks import REGISTRY
+from ..controls import NORMS
+from ..i18n import LANGUAGES, _, _n, current, language
+from ..models import Severity
 from ..net import LiveTransport, Transport
 from ..reporting import render_csv, render_html, render_json, render_markdown
+from ..saved import InvalidReport, load
 from ..scanner import InvalidDomain, normalize
 from ..ui import asset, render, stylesheet
-from ..ui.view import areas, catalog, pending_row, plural, report_view
+from ..ui.view import areas, check_list, pending_row, repair_view, report_view
 from .jobs import Busy, Job, JobStore
 
 HOST = "127.0.0.1"
-MAX_BODY = 512 * 1024
+MAX_BODY = 12 * 1024 * 1024  # room for the JSON report of a long list
 MAX_DOMAINS = 200
 PREVIEW_ROWS = 12
 SECURITY_HEADERS = {
@@ -46,10 +51,10 @@ STATIC = {
     "/assets/fonts/spline-sans-mono-600.woff2": ("fonts/spline-sans-mono-600.woff2", "font/woff2"),
 }
 EXPORTS: dict[str, tuple[str, Callable[[Job], str]]] = {
-    "html": ("text/html", lambda job: render_html(_finished(job), job.only)),
-    "json": ("application/json", lambda job: render_json(_finished(job))),
-    "csv": ("text/csv", lambda job: render_csv(_finished(job))),
-    "md": ("text/markdown", lambda job: render_markdown(_finished(job))),
+    "html": ("text/html", lambda job: render_html(_finished(job), job.only, current(), job.norms)),
+    "json": ("application/json", lambda job: render_json(_finished(job), job.norms)),
+    "csv": ("text/csv", lambda job: render_csv(_finished(job), current(), job.norms)),
+    "md": ("text/markdown", lambda job: render_markdown(_finished(job), current(), job.norms)),
 }
 
 
@@ -78,10 +83,15 @@ class Form:
         keys = [a.key for a in areas()]
         if data is None:
             self.domains, self.org, self.only = "", "", keys
+            self.norms: tuple[str, ...] = ()
+            self.accepted = self.before = ""
         else:
             self.domains = data.get("domains", [""])[0]
             self.org = data.get("org", [""])[0].strip()[:120]
             self.only = [k for k in keys if k in data.get("only", [])]
+            self.norms = tuple(n for n in NORMS if n in data.get("norms", []))
+            self.accepted = data.get("accepted", [""])[0].replace("\r\n", "\n").strip()
+            self.before = data.get("before", [""])[0].strip()
 
     @property
     def filter(self) -> set[str] | None:
@@ -98,7 +108,7 @@ class Form:
             "rows": rows,
             "total": len(targets),
             "limit": MAX_DOMAINS,
-            "placeholder": [pending_row("Your domain", scope)],
+            "placeholder": [pending_row(_("Your domain"), scope)],
             "bad": bad,
         }
 
@@ -124,8 +134,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def _page(self, template: str, here: str = "", status: int = 200, **context: Any) -> None:
+        """A full page. ``path`` lets the language link come back to the same place."""
+        path = urlsplit(self.path).path
+        if self.command == "POST" and not path.endswith("/repairs"):
+            path = "/"  # the other addresses that take a form have no page of their own
+        self._send(render(template, here=here, path=path, **context), status=status)
+
     def _message(self, status: HTTPStatus, heading: str, text: str, detail: str = "") -> None:
-        self._send(render("app/message.html.j2", here="", heading=heading, text=text, detail=detail), status=status)
+        self._page("app/message.html.j2", status=status, heading=_(heading), text=_(text), detail=detail)
 
     def _not_found(self) -> None:
         self._message(HTTPStatus.NOT_FOUND, "Nothing at this address", "Check the link, or start a new scan.")
@@ -145,9 +162,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def _refuse(self) -> None:
         self.close_connection = True
-        self._message(HTTPStatus.FORBIDDEN, "Request refused", "Torreón only answers its own pages on this computer.")
+        self._message(HTTPStatus.FORBIDDEN, "Request refused", "Torreon only answers its own pages on this computer.")
 
-    def _form(self) -> Form | None:
+    def _language(self) -> str:
+        """The person's choice, then the one given at start, then the browser's."""
+        for part in self.headers.get("Cookie", "").split(";"):
+            name, _sep, value = part.strip().partition("=")
+            if name == "torreon_language" and value in LANGUAGES:
+                return value
+        if self.server.lang:
+            return self.server.lang
+        first = self.headers.get("Accept-Language", "").split(",")[0].split("-")[0].strip().lower()
+        return first if first in LANGUAGES else "en"
+
+    def _choose_language(self, lang: str) -> None:
+        target = parse_qs(urlsplit(self.path).query).get("to", ["/"])[0]
+        if not re.fullmatch(r"/(?:checks|scans/[\w-]{1,32}(?:/repairs)?)?", target):
+            target = "/"  # never send the browser to another site
+        cookie = f"torreon_language={lang}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict"
+        self._send("", status=HTTPStatus.SEE_OTHER, headers={"Location": target, "Set-Cookie": cookie})
+
+    def _body(self) -> dict[str, list[str]] | None:
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -157,38 +192,50 @@ class Handler(BaseHTTPRequestHandler):
             self._message(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "That list is too long", "Split the domains into several scans.")
             return None
         text = self.rfile.read(length).decode("utf-8", "replace")
-        return Form(parse_qs(text, keep_blank_values=True))
+        return parse_qs(text, keep_blank_values=True)
 
     # --- Routes --------------------------------------------------------------
     def do_GET(self) -> None:
+        with language(self._language()):
+            self._get()
+
+    do_HEAD = do_GET
+
+    def do_POST(self) -> None:
+        with language(self._language()):
+            self._post()
+
+    def _get(self) -> None:
         if not self._trusted():
             return self._refuse()
         path = urlsplit(self.path).path
         if path == "/":
             return self._home(Form())
         if path == "/checks":
-            return self._send(render("app/checks.html.j2", here="checks", catalog=catalog(), count=len(REGISTRY)))
+            return self._page("app/checks.html.j2", "checks", checks=check_list(), count=len(REGISTRY))
+        if m := re.fullmatch(r"/language/(" + "|".join(LANGUAGES) + ")", path):
+            return self._choose_language(m[1])
         if path == "/assets/torreon.css":
             return self._send(stylesheet(embedded=False), "text/css; charset=utf-8")
         if path in STATIC:
             name, kind = STATIC[path]
             return self._send(asset(name), kind)
-        if m := re.fullmatch(r"/scans/([\w-]{1,32})(/progress|/report\.(html|json|csv|md))?", path):
+        if m := re.fullmatch(r"/scans/([\w-]{1,32})(/progress|/repairs|/report\.(html|json|csv|md))?", path):
             job = self.server.jobs.get(m[1])
             if job is None:
                 return self._message(
                     HTTPStatus.NOT_FOUND,
                     "This scan is no longer here",
-                    "Scans are kept in memory and disappear when Torreón closes. Run it again to get a new report.",
+                    "Scans are kept in memory and disappear when Torreon closes. Run it again to get a new report.",
                 )
             if m[2] == "/progress":
                 return self._progress(job)
+            if m[2] == "/repairs":
+                return self._repairs(job, {"preset": ["major"]})
             return self._export(job, m[3]) if m[3] else self._scan(job)
         return self._not_found()
 
-    do_HEAD = do_GET
-
-    def do_POST(self) -> None:
+    def _post(self) -> None:
         if not self._trusted():
             return self._refuse()
         path = urlsplit(self.path).path
@@ -198,51 +245,89 @@ class Handler(BaseHTTPRequestHandler):
             if job:
                 job.stop()
             return self._send("", status=HTTPStatus.SEE_OTHER, headers={"Location": f"/scans/{m[1]}"})
-        if path not in ("/scans", "/plot"):
+        if m := re.fullmatch(r"/scans/([\w-]{1,32})/again", path):
+            self.close_connection = True
+            job = self.server.jobs.get(m[1])
+            if job is None or not job.report:
+                return self._not_found()
+            try:
+                job = self.server.jobs.start(job.again())
+            except Busy:
+                return self._message(HTTPStatus.TOO_MANY_REQUESTS, "The scan did not start", self._busy())
+            return self._send("", status=HTTPStatus.SEE_OTHER, headers={"Location": f"/scans/{job.id}"})
+        m = re.fullmatch(r"/scans/([\w-]{1,32})/repairs(/result)?", path)
+        if path not in ("/scans", "/plot") and not m:
             self.close_connection = True
             return self._not_found()
-        form = self._form()
-        if form is None:
+        data = self._body()
+        if data is None:
             return None
+        if m:
+            job = self.server.jobs.get(m[1])
+            return self._repairs(job, data, fragment=bool(m[2])) if job else self._not_found()
+        form = Form(data)
         if path == "/plot":
             return self._send(render("app/_plot.html.j2", **form.plot()))
         targets, bad = parse_targets(form.domains)
         if bad:
-            what = "This is not a valid domain" if len(bad) == 1 else "These are not valid domains"
-            return self._home(form, f"{what}. Correct or remove {'it' if len(bad) == 1 else 'them'} to start.", bad)
+            text = _n(
+                len(bad),
+                "This is not a valid domain. Correct it or remove it to start.",
+                "These are not valid domains. Correct them or remove them to start.",
+            )
+            return self._home(form, text, bad, field="domains")
         if not targets:
-            return self._home(form, "Add at least one domain, such as example.com.")
+            return self._home(form, _("Add at least one domain, such as example.com."), field="domains")
         if len(targets) > MAX_DOMAINS:
-            return self._home(
-                form, f"A scan takes up to {MAX_DOMAINS} domains and this list has {len(targets)}. Split it in parts."
+            text = _(
+                "A scan takes up to {n} domains and this list has {total}. Split it in parts.", n=MAX_DOMAINS, total=len(targets)
             )
+            return self._home(form, text, field="domains")
         if not form.only:
-            return self._home(form, "Choose at least one thing to check.")
+            return self._home(form, _("Choose at least one thing to check."))
         try:
-            job = self.server.jobs.start(Job(targets, form.org or None, form.filter))
+            accepted = parse(form.accepted)
+        except InvalidAcceptance as exc:
+            return self._home(form, _(exc.args[0]), field="accepted")
+        try:
+            before = load(form.before) if form.before else None
+        except InvalidReport as exc:
+            return self._home(form, _(exc.args[0]), field="before")
+        try:
+            job = self.server.jobs.start(Job(targets, form.org or None, form.filter, form.norms, accepted, before))
         except Busy:
-            text = (
-                f"Torreón is already running {plural(self.server.jobs.max_active, 'scan')}. Wait for one to finish, or stop it."
-            )
-            return self._home(form, text, status=HTTPStatus.TOO_MANY_REQUESTS)
+            return self._home(form, self._busy(), status=HTTPStatus.TOO_MANY_REQUESTS)
         return self._send("", status=HTTPStatus.SEE_OTHER, headers={"Location": f"/scans/{job.id}"})
+
+    def _busy(self) -> str:
+        return _n(
+            self.server.jobs.max_active,
+            "Torreon is already running {n} scan. Wait for it to finish, or stop it.",
+            "Torreon is already running {n} scans. Wait for one to finish, or stop it.",
+        )
 
     # --- Pages ---------------------------------------------------------------
     def _home(
-        self, form: Form, error: str = "", invalid: list[str] | None = None, status: HTTPStatus = HTTPStatus.UNPROCESSABLE_ENTITY
+        self,
+        form: Form,
+        error: str = "",
+        invalid: list[str] | None = None,
+        status: HTTPStatus = HTTPStatus.UNPROCESSABLE_ENTITY,
+        field: str = "",
     ) -> None:
-        body = render(
+        """The scan form. ``field`` is the input that has to be corrected."""
+        self._page(
             "app/home.html.j2",
-            here="home",
+            "home",
+            status if error else HTTPStatus.OK,
             form=form,
             error=error,
-            busy=status is HTTPStatus.TOO_MANY_REQUESTS,
+            field=field,
             invalid=(invalid or [])[:20],
             all_areas=areas(),
             scans=self.server.jobs.all(),
             **form.plot(),
         )
-        self._send(body, status=status if error else HTTPStatus.OK)
 
     def _running(self, job: Job) -> dict[str, Any]:
         scope = job.scope
@@ -251,14 +336,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _scan(self, job: Job) -> None:
         if not job.finished:
-            return self._send(render("app/progress.html.j2", here="", **self._running(job)))
+            return self._page("app/progress.html.j2", **self._running(job))
         if job.report:
-            return self._send(render("app/report.html.j2", here="", job=job, **report_view(job.report, job.only)))
+            return self._page("app/report.html.j2", job=job, **report_view(job.report, job.only, job.norms))
         if job.error:
             return self._message(
                 HTTPStatus.INTERNAL_SERVER_ERROR,
                 "The scan stopped with an error",
-                "This is a problem in Torreón, not in the domains. The message below helps to report it.",
+                "This is a problem in Torreon, not in the domains. The message below helps to report it.",
                 job.error,
             )
         return self._message(
@@ -269,6 +354,23 @@ class Handler(BaseHTTPRequestHandler):
         if job.finished:  # tells the page to load the report
             return self._send("", status=HTTPStatus.RESET_CONTENT)
         return self._send(render("app/_progress.html.j2", **self._running(job)))
+
+    def _repairs(self, job: Job, data: dict[str, list[str]], fragment: bool = False) -> None:
+        """The simulator. ``data`` holds the ticked fixes, or the preset button that was pressed."""
+        if not job.report:
+            return self._message(HTTPStatus.CONFLICT, "The report is not ready", "Wait until the scan finishes.")
+        titles = {str(f.title): f.severity for d in job.report.domains for f in d.issues}
+        preset = data.get("preset", [""])[0]
+        if preset == "major":
+            chosen = {t for t, s in titles.items() if s is not Severity.LOW}
+        elif preset in ("all", "none"):
+            chosen = set(titles) if preset == "all" else set()
+        else:
+            chosen = {t for t in data.get("fix", []) if t in titles}
+        view = repair_view(job.report, chosen, job.only)
+        if fragment:
+            return self._send(render("app/_repairs.html.j2", **view))
+        return self._page("app/repairs.html.j2", job=job, **view)
 
     def _export(self, job: Job, kind: str) -> None:
         if not job.report:
@@ -287,8 +389,9 @@ class Server(ThreadingHTTPServer):
     # On Windows this option would let a second program take over the same port.
     allow_reuse_address = os.name != "nt"
 
-    def __init__(self, port: int, transport_factory: Callable[[], Transport] = LiveTransport) -> None:
+    def __init__(self, port: int, transport_factory: Callable[[], Transport] = LiveTransport, lang: str | None = None) -> None:
         super().__init__((HOST, port), Handler)
+        self.lang = lang
         self.jobs = JobStore(transport_factory)
         self.port = self.server_address[1]
         self.addresses = {f"{HOST}:{self.port}", f"localhost:{self.port}"}

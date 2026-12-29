@@ -11,10 +11,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TypeVar
 
+from ..accepted import Acceptance, apply
+from ..compare import compare
+from ..i18n import _
 from ..models import DomainReport, ScanReport
 from ..net import HTTPResponse, TLSInfo, Transport, TransportError
 from ..scanner import scan
-from ..ui.view import Area, WallRow, areas, headline, pending_row, plural, wall_row
+from ..ui.view import Area, WallRow, areas, headline, pending_row, plural_domains, wall_row
 
 T = TypeVar("T")
 MAX_KEPT = 50
@@ -84,6 +87,9 @@ class Job:
     targets: list[str]
     organization: str | None = None
     only: set[str] | None = None
+    norms: tuple[str, ...] = ()
+    accepted: list[Acceptance] = field(default_factory=list)
+    before: ScanReport | None = None  # an earlier scan to compare with
     id: str = field(default_factory=lambda: secrets.token_urlsafe(8))
     started: datetime = field(default_factory=datetime.now)
     report: ScanReport | None = None
@@ -104,6 +110,9 @@ class Job:
                 organization=self.organization,
                 on_done=lambda d: self._results.__setitem__(d.domain, d),
             )
+            apply(report, self.accepted)
+            if self.before:
+                compare(report, self.before, self.only)
             if not self._stop.is_set():
                 self.report = report
         except Exception as exc:  # shown on the page; the server must keep running
@@ -111,6 +120,10 @@ class Job:
         finally:
             self.seconds = time.perf_counter() - start
             self.finished = True  # last, so nobody sees a result that is still being filled in
+
+    def again(self) -> Job:
+        """The same scan, to be compared with this one."""
+        return Job(self.targets, self.organization, self.only, self.norms, self.accepted, self.report)
 
     def stop(self) -> None:
         if not self.finished:
@@ -149,7 +162,7 @@ class Job:
                 rows.append(wall_row(result, scope))
             else:
                 busy = t in started
-                rows.append(pending_row(t, scope, "Checking" if busy else "Waiting", busy))
+                rows.append(pending_row(t, scope, _("Checking") if busy else _("Waiting"), busy))
         return rows
 
     @property
@@ -157,10 +170,10 @@ class Job:
         if self.report:
             return headline(self.report)
         if self.error:
-            return "This scan stopped with an error"
+            return _("This scan stopped with an error")
         if self.stopping:
-            return "This scan was stopped"
-        return f"Checking {plural(len(self.targets), 'domain')}"
+            return _("This scan was stopped")
+        return _("Checking {what}", what=plural_domains(len(self.targets)))
 
 
 class JobStore:

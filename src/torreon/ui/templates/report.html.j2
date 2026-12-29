@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ language() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Security posture report{% if r.organization %}, {{ r.organization }}{% endif %} (Torreón)</title>
+<title>{{ _("Security posture report") }}{% if r.organization %}, {{ r.organization }}{% endif %} (Torreon)</title>
 <style>
 {{ css }}
 </style>
 </head>
 <body>
-<a class="skip" href="#{{ 'plan' if gaps else 'method' }}">Skip past the summary</a>
+<a class="skip" href="#{{ 'plan' if plan_major or plan_minor else 'method' }}">{{ _("Skip past the summary") }}</a>
 <main>
 {% include "components/body.html.j2" %}
 </main>

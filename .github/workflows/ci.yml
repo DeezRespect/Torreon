@@ -12,8 +12,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -23,6 +23,8 @@ jobs:
       - run: mypy src
       - name: Check catalog is up to date
         run: python tools/gen_checks_doc.py --check
+      - name: Every text is translated
+        run: python tools/check_translations.py
 
   test:
     runs-on: ${{ matrix.os }}
@@ -35,8 +37,8 @@ jobs:
           - os: windows-latest
             python-version: "3.15"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -46,6 +48,6 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t torreon .
       - run: docker run --rm torreon checks

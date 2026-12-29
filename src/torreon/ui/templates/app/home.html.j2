@@ -1,64 +1,79 @@
 {% extends "app/base.html.j2" %}
-{% from "components/_macros.html.j2" import block, wall_table %}
-{% block title %}{% if error %}Check the domains, Torreón{% else %}New scan, Torreón{% endif %}{% endblock %}
+{% block title %}{{ _("Check the form") if error else _("New scan") }}, Torreon{% endblock %}
 {% block main %}
 <form id="scan" class="ask" method="post" action="/scans" novalidate>
 <div class="page">
-  <h1>See your domains the way an outsider does</h1>
+  <h1>{{ _("See your domains the way an outsider does") }}</h1>
   {% if error %}<div class="problem" role="alert" tabindex="-1" id="problem"><h2>{{ error }}</h2>{% if invalid %}<ul>{% for d in invalid %}<li class="mono">{{ d }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
   <div class="ask-grid">
     <div class="field">
-      <label for="domains">Domains</label>
-      <p class="hint" id="domains-hint">One per line. Full addresses work too: Torreón keeps only the domain.</p>
-      <textarea id="domains" name="domains" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="example.com&#10;https://shop.example.com/cart" aria-describedby="domains-hint"{% if error and not busy %} aria-invalid="true"{% endif %}>{{ form.domains }}</textarea>
+      <label for="domains">{{ _("Domains") }}</label>
+      <p class="hint" id="domains-hint">{{ _("One per line. Full addresses work too: Torreon keeps only the domain.") }}</p>
+      <textarea id="domains" name="domains" rows="13" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="example.com&#10;https://shop.example.com/cart" aria-describedby="domains-hint"{% if field == "domains" %} aria-invalid="true"{% endif %}>{{ form.domains }}</textarea>
       <div class="go">
-        <button type="submit">Start scan</button>
-        <p class="hint">Only scan domains you own or are authorised to review.</p>
+        <button type="submit" data-busy="{{ _('Starting scan') }}">{{ _("Start scan") }}</button>
+        <p class="hint">{{ _("Only scan domains you own or are authorised to review.") }}</p>
       </div>
     </div>
     <div>
       <div class="field">
-        <label for="org">Organisation <span class="hint">(optional, shown on the report)</span></label>
+        <label for="org">{{ _("Organisation") }} <span class="hint">{{ _("(optional, shown on the report)") }}</span></label>
         <input id="org" name="org" maxlength="120" autocomplete="organization" value="{{ form.org }}">
       </div>
       <fieldset>
-        <legend>What to check</legend>
+        <legend>{{ _("What to check") }}</legend>
         {% for a in all_areas %}
-        <label class="tick"><input type="checkbox" name="only" value="{{ a.key }}"{% if a.key in form.only %} checked{% endif %}><span>{{ a.name }}</span><span class="hint">{{ a.checks|length|plural("check") }}</span></label>
+        <label class="tick"><input type="checkbox" name="only" value="{{ a.key }}"{% if a.key in form.only %} checked{% endif %}><span>{{ _(a.name) }}</span><span class="hint">{{ _n(a.checks|length, "{n} check", "{n} checks") }}</span></label>
         {% endfor %}
       </fieldset>
+      <fieldset>
+        <legend>{{ _("Regulations to cite") }}</legend>
+        <label class="tick"><input type="checkbox" name="norms" value="ar"{% if "ar" in form.norms %} checked{% endif %}><span>{{ _("Argentina: BCRA and DA 641/2021") }}</span><span class="hint">{{ _("optional") }}</span></label>
+      </fieldset>
+      <details class="more"{% if form.before %} open{% endif %}>
+        <summary>{{ _("Compare with an earlier scan") }}</summary>
+        <p class="hint" id="before-hint">{{ _("Use the JSON report you downloaded that day. The new report shows what was fixed, what is new and what could not be verified.") }}</p>
+        <input type="file" data-into="before" accept=".json" aria-label="{{ _('Compare with an earlier scan') }}" hidden>
+        <textarea id="before" name="before" rows="3" spellcheck="false" aria-label="{{ _('Compare with an earlier scan') }}" aria-describedby="before-hint" placeholder="{&quot;tool&quot;: &quot;torreon&quot;, …}"{% if field == "before" %} aria-invalid="true"{% endif %}>{{ form.before }}</textarea>
+      </details>
+      <details class="more"{% if form.accepted %} open{% endif %}>
+        <summary>{{ _("Accepted risks") }}</summary>
+        <p class="hint" id="accepted-hint">{{ _("Paste the file where you keep them. They stay on the wall but leave the list of fixes.") }}</p>
+        <input type="file" data-into="accepted" accept=".toml" aria-label="{{ _('Accepted risks') }}" hidden>
+        <textarea id="accepted" name="accepted" rows="6" spellcheck="false" aria-label="{{ _('Accepted risks') }}" aria-describedby="accepted-hint" placeholder="[[accepted]]&#10;domain = &quot;example.com&quot;&#10;issue = &quot;{{ _('Permissions-Policy missing') }}&quot;&#10;reason = &quot;…&quot;&#10;owner = &quot;…&quot;&#10;expires = 2027-06-30"{% if field == "accepted" %} aria-invalid="true"{% endif %}>{{ form.accepted }}</textarea>
+      </details>
     </div>
   </div>
 </div>
 </form>
-<section class="wall-section plot" id="plot" aria-label="Domains ready to scan">
+<section class="wall-section plot" id="plot" aria-label="{{ _('Domains ready to scan') }}">
 {% include "app/_plot.html.j2" %}
 </section>
 <section class="below">
 <div class="page below-grid">
   <div>
-    <h2>Scans since Torreón started</h2>
+    <h2>{{ _("Scans since Torreon started") }}</h2>
     {% if scans %}
     <ul class="scans">
     {% for s in scans %}
       <li><a href="/scans/{{ s.id }}">{{ s.verdict }}</a>
-        <p class="hint">{% if s.organization %}{{ s.organization }}, {% endif %}{{ s.targets[0] }}{% if s.targets|length > 1 %} and {{ s.targets|length - 1 }} more{% endif %}, started at {{ s.started.strftime('%H:%M') }}</p></li>
+        <p class="hint">{% if s.organization %}{{ s.organization }}. {% endif %}{{ s.targets[0] }}{% if s.targets|length > 1 %} {{ _("and {n} more", n=s.targets|length - 1) }}{% endif %}. {{ _("Started at {time}", time=s.started.strftime('%H:%M')) }}</p></li>
     {% endfor %}
     </ul>
-    <p class="hint">They are kept in memory and disappear when you close Torreón. Download the reports you need.</p>
+    <p class="hint">{{ _("They are kept in memory and disappear when you close Torreon. Download the reports you need.") }}</p>
     {% else %}
-    <p>None yet. Each scan you run appears here until you close Torreón.</p>
+    <p>{{ _("None yet. Each scan you run appears here until you close Torreon.") }}</p>
     {% endif %}
   </div>
   <div>
-    <h2>What a scan sends</h2>
+    <h2>{{ _("What a scan sends") }}</h2>
     <ul class="sends">
-      <li>One TLS connection on port 443</li>
-      <li>The home page over HTTPS and over HTTP</li>
+      <li>{{ _("One TLS connection on port 443") }}</li>
+      <li>{{ _("The home page over HTTPS and over HTTP") }}</li>
       <li><code>/.well-known/security.txt</code></li>
-      <li>Public DNS lookups for SPF, DMARC and mail servers</li>
+      <li>{{ _("Public DNS lookups for SPF, DMARC and mail servers") }}</li>
     </ul>
-    <p class="hint">No port scans, no payloads and no login attempts.</p>
+    <p class="hint">{{ _("No port scans, no payloads and no login attempts.") }}</p>
   </div>
 </div>
 </section>

@@ -3,14 +3,14 @@
 
 {% macro block(state) %}<i class="block is-{{ state }}" aria-hidden="true"></i>{% endmacro %}
 
-{% macro severity(value) %}<span class="sev">{{ block(value) }}<span class="t-{{ value }}">{{ value|capitalize }}</span></span>{% endmacro %}
+{% macro severity(value) %}<span class="sev">{{ block(value) }}<span class="t-{{ value }}">{{ state_name(value) }}</span></span>{% endmacro %}
 
 {% macro wall_cell(cell) %}
 <td role="cell">
   {%- if cell.anchor -%}
-  <a class="block is-{{ cell.state }}" href="#{{ cell.anchor }}" title="{{ cell.label }}"><b aria-hidden="true">{{ cell.state[0]|upper }}</b><span class="vh">{{ cell.label }}</span></a>
+  <a class="block is-{{ cell.state }}{% if cell.accepted %} accepted{% endif %}{% if cell.fresh %} fresh{% endif %}" href="#{{ cell.anchor }}" title="{{ cell.label }}"><b aria-hidden="true">{{ cell.letter }}</b><span class="vh">{{ cell.label }}</span></a>
   {%- else -%}
-  <span class="block is-{{ cell.state }}" title="{{ cell.label }}">{% if cell.state in issue_states %}<b aria-hidden="true">{{ cell.state[0]|upper }}</b>{% endif %}<span class="vh">{{ cell.label }}</span></span>
+  <span class="block is-{{ cell.state }}{% if cell.accepted %} accepted{% endif %}{% if cell.fresh %} fresh{% endif %}" title="{{ cell.label }}">{% if cell.letter %}<b aria-hidden="true">{{ cell.letter }}</b>{% endif %}<span class="vh">{{ cell.label }}</span></span>
   {%- endif -%}
 </td>
 {%- endmacro %}
@@ -20,7 +20,7 @@
 <tr role="row"{% if row.busy %} class="busy"{% endif %}>
   <th role="rowheader" scope="row">
     {%- if row.anchor %}<a class="domain" href="#{{ row.anchor }}">{{ row.domain }}</a>{% else %}<span class="domain">{{ row.domain }}</span>{% endif %}
-    <span class="standing">{% if row.grade %}Grade <b>{{ row.grade }}</b>, {{ row.score }} of 100{% else %}{{ row.note }}{% endif %}</span>
+    <span class="standing">{% if row.grade %}{{ _("Grade {grade}, {score} of 100", grade=markup("<b>%s</b>")|format(row.grade), score=row.score) }}{% if row.before %} <span class="was">{{ _("(was {grade}, {score})", grade=row.before[0], score=row.before[1]) }}</span>{% endif %}{% else %}{{ row.note }}{% endif %}</span>
   </th>
   {% for area in row.areas %}
   <td class="joint" role="presentation" aria-hidden="true"></td>
@@ -38,14 +38,14 @@
       <td class="corner" role="presentation"></td>
       {% for area in scope %}
       <td class="joint" role="presentation" aria-hidden="true"></td>
-      <th role="columnheader" scope="colgroup" colspan="{{ area.checks|length }}">{{ area.short }}</th>
+      <th role="columnheader" scope="colgroup" colspan="{{ area.checks|length }}">{{ _(area.short) }}</th>
       {% endfor %}
     </tr>
     <tr role="row" class="wall-names">
-      <th role="columnheader" scope="col"><span class="vh">Domain</span></th>
+      <th role="columnheader" scope="col"><span class="vh">{{ _("Domain") }}</span></th>
       {% for area in scope %}
       <td class="joint" role="presentation" aria-hidden="true"></td>
-      {% for c in area.checks %}<th role="columnheader" scope="col" title="{{ c.title }}"><span>{{ short_name(c.id, c.title) }}</span></th>{% endfor %}
+      {% for c in area.checks %}<th role="columnheader" scope="col" title="{{ _(c.title) }}"><span>{{ short_name(c.id) }}</span></th>{% endfor %}
       {% endfor %}
     </tr>
   </thead>
@@ -55,7 +55,7 @@
   {% if affected and rows|length > 1 %}
   <tfoot role="rowgroup">
     <tr role="row">
-      <th role="rowheader" scope="row">Domains with an issue</th>
+      <th role="rowheader" scope="row">{{ _("Domains with an issue") }}</th>
       {% for area in scope %}
       <td class="joint" role="presentation" aria-hidden="true"></td>
       {% for c in area.checks %}<td role="cell">{% if affected[c.id] %}<b>{{ affected[c.id] }}</b>{% else %}0{% endif %}</td>{% endfor %}
@@ -68,9 +68,60 @@
 
 {% macro domain_links(domains, limit=6) %}
 {% for d in domains[:limit] %}<a class="mono" href="#{{ d.anchor }}">{{ d.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
-{%- if domains|length > limit %} and {{ domains|length - limit }} more{% endif %}
+{%- if domains|length > limit %} {{ _("and {n} more", n=domains|length - limit) }}{% endif %}
 {% endmacro %}
 
 {% macro controls(groups) %}
-{% for g in groups %}<span class="cgroup">{{ g.framework }}: {% for c in g.controls %}<span class="mono nb">{{ c.ref }}</span> {{ c.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endfor %}
+{% for g in groups %}<span class="cgroup">{{ g.framework }}: {% for c in g.controls %}<span class="mono nb">{{ c.ref }}</span> {{ _(c.name) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endfor %}
+{% endmacro %}
+
+{% macro grade_step(d) %}{% if d.graded %}<span><b>{{ d.grade }}</b> {{ d.score }}</span>{% endif %}{% endmacro %}
+
+{# One case: what it allows, on which domains, and the fewest repairs that stop it. #}
+{% macro scenario(c) %}
+<article class="case">
+  <h3>{{ _(c.s.title) }}</h3>
+  <p>{{ _(c.s.story) }}</p>
+  <table class="sheet">
+    <thead><tr><th scope="col">{{ _("Domain") }}</th><th scope="col">{{ _("What allows it") }}</th><th scope="col">{{ _("What stops it") }}</th></tr></thead>
+    <tbody>
+    {% for o in c.open %}
+      <tr><th scope="row" class="mono">{{ o.domain }}</th>
+        <td data-l="{{ _('What allows it') }}"><ul class="links">{% for l in o.links %}<li>{{ block(l.state) }}<span>{% if l.anchor %}<a href="#{{ l.anchor }}">{{ _(l.title) }}</a>{% else %}{{ _(l.title) }}{% endif %}</span></li>{% endfor %}</ul></td>
+        <td data-l="{{ _('What stops it') }}">{% if o.links|length == 1 %}{{ _("Fixing it") }}{% elif o.needs_all %}{{ _("Fixing all {n}", n=o.links|length) }}{% else %}{{ _("Fixing {names} is enough", names=o.cut|map("short_issue")|join(", ")) }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">{{ _(c.s.condition) }}{% if c.closed %} {{ _n(c.closed|length, "{n} domain is safe from this.", "{n} domains are safe from this.") }}{% endif %}</p>
+</article>
+{% endmacro %}
+
+{# Evidence of the earlier scan and of this one. #}
+{% macro change_rows(rows, status) %}
+<table class="sheet deltas">
+  <thead><tr><th scope="col">{{ _("Issue") }}</th>{% if status != "new" and status != "first" %}<th scope="col">{{ _("Before") }}</th>{% endif %}{% if status != "unverified" %}<th scope="col">{{ _("Now") }}</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><th scope="row">{% if r.anchor %}<a href="#{{ r.anchor }}">{{ _(r.title) }}</a>{% else %}{{ _(r.title) }}{% endif %}<span class="why mono">{{ r.domain }}</span></th>
+      {% if status != "new" and status != "first" %}<td data-l="{{ _('Before') }}">{% if r.was and r.state in issue_states %}<span class="was">{{ state_name(r.was) }}{% if r.was_title %}: {{ _(r.was_title) }}{% endif %}</span> {% endif %}<span class="mono">{{ _(r.before) }}</span></td>{% endif %}
+      {% if status != "unverified" %}<td data-l="{{ _('Now') }}">{% if r.state in issue_states %}<span class="t-{{ r.state }}">{{ state_name(r.state) }}</span> {% endif %}<span class="mono">{{ _(r.now) }}</span></td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{# One row per scan, the latest at the end. #}
+{% macro evolution(points) %}
+<table class="sheet evolution">
+  <caption>{{ _("Evolution") }}</caption>
+  <thead><tr><th scope="col">{{ _("Scan") }}</th><th scope="col">{{ _("Average score") }}</th>{% for s in issue_states %}<th scope="col" class="n">{{ state_name(s) }}</th>{% endfor %}<th scope="col" class="n">{{ _("Open cases") }}</th><th scope="col" class="n">{{ _("With a grade") }}</th></tr></thead>
+  <tbody>
+  {% for x in points %}{% set p = x.p %}
+    <tr><th scope="row">{{ x.when }}</th>
+      <td data-l="{{ _('Average score') }}" class="course">{% if p.average is none %}{{ _("none") }}{% else %}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="ground" width="100" height="10"/><rect class="stones" width="{{ p.average }}" height="10"/></svg><b>{{ p.average }}</b>{% endif %}</td>
+      {% for s in issue_states %}<td class="n" data-l="{{ state_name(s) }}">{% if p.totals[s] %}<b class="t-{{ s }}">{{ p.totals[s] }}</b>{% else %}0{% endif %}</td>{% endfor %}
+      <td class="n" data-l="{{ _('Open cases') }}">{{ p.cases }}</td><td class="n" data-l="{{ _('With a grade') }}">{{ p.graded }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endmacro %}

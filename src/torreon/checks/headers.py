@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from ..controls import DISCLOSURE, HARDENING
+from ..i18n import Msg
 from ..models import Category, Finding, Severity
 from .base import ScanContext, check, finding, ok
 
@@ -19,14 +20,15 @@ def csp(ctx: ScanContext) -> list[Finding]:
     value = resp.header("content-security-policy")
     if not value:
         report_only = resp.header("content-security-policy-report-only")
-        extra = " A report-only policy exists, which does not block anything." if report_only else ""
         return [
             finding(
                 "HDR-001",
                 "Content Security Policy missing",
                 H,
                 Severity.MEDIUM,
-                "No Content-Security-Policy header." + extra,
+                "No Content-Security-Policy header. A report-only policy exists, which does not block anything."
+                if report_only
+                else "No Content-Security-Policy header.",
                 "Define a CSP starting with \"default-src 'self'\" and tighten it per page; "
                 "roll it out in report-only mode first.",
                 HARDENING,
@@ -106,7 +108,7 @@ def referrer(ctx: ScanContext) -> list[Finding]:
             "Weak or missing Referrer-Policy",
             H,
             Severity.LOW,
-            f"Referrer-Policy: {value or '(not set)'}",
+            f"Referrer-Policy: {value}" if value else "No Referrer-Policy header.",
             "Send 'Referrer-Policy: strict-origin-when-cross-origin'.",
             HARDENING,
         )
@@ -160,7 +162,7 @@ def cookies(ctx: ScanContext) -> list[Finding]:
                 "Cookies without the Secure flag",
                 K,
                 Severity.MEDIUM,
-                "Cookies: " + ", ".join(no_secure),
+                Msg("Without Secure: {names}", names=", ".join(no_secure)),
                 "Mark every cookie Secure so it is never sent over plain HTTP.",
                 HARDENING,
             )
@@ -172,7 +174,7 @@ def cookies(ctx: ScanContext) -> list[Finding]:
                 "Cookies readable by JavaScript",
                 K,
                 Severity.LOW,
-                "Without HttpOnly: " + ", ".join(no_httponly),
+                Msg("Without HttpOnly: {names}", names=", ".join(no_httponly)),
                 "Add HttpOnly to session and authentication cookies.",
                 HARDENING,
             )
@@ -184,7 +186,7 @@ def cookies(ctx: ScanContext) -> list[Finding]:
                 "Cookies without SameSite",
                 K,
                 Severity.LOW,
-                "Without SameSite: " + ", ".join(no_samesite),
+                Msg("Without SameSite: {names}", names=", ".join(no_samesite)),
                 "Set SameSite=Lax (or Strict) to reduce CSRF exposure.",
                 HARDENING,
             )
@@ -195,7 +197,7 @@ def cookies(ctx: ScanContext) -> list[Finding]:
                 "CKE-001",
                 "Cookies are hardened",
                 K,
-                f"{len(resp.set_cookies)} cookie(s) with Secure, HttpOnly and SameSite.",
+                Msg("Cookies with Secure, HttpOnly and SameSite: {n}", n=len(resp.set_cookies)),
                 HARDENING,
             )
         )
@@ -230,7 +232,9 @@ def server_banner(ctx: ScanContext) -> list[Finding]:
                 DISCLOSURE,
             )
         ]
-    return [ok("DSC-001", "No software versions in headers", D, f"Server: {server or '(not set)'}", DISCLOSURE)]
+    return [
+        ok("DSC-001", "No software versions in headers", D, f"Server: {server}" if server else "No Server header.", DISCLOSURE)
+    ]
 
 
 def _directive(policy: str, name: str) -> str:

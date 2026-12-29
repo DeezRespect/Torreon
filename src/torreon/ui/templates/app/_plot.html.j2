@@ -2,12 +2,12 @@
 {% from "components/_macros.html.j2" import wall_table %}
 <div class="page">
   <p class="plot-status" role="status">
-    {%- if not check_count %}Choose at least one thing to check
-    {%- elif rows %}{{ total|plural("domain") }}, {{ check_count|plural("check") }}{% if total > 1 %} each{% endif %}{% if total > limit %}. A scan takes up to {{ limit }}{% elif total > rows|length %}. The first {{ rows|length }} are shown{% endif %}
-    {%- else %}Type a domain and its row appears here{% endif -%}
+    {%- if not check_count %}{{ _("Choose at least one thing to check") }}
+    {%- elif rows %}{{ plural_domains(total) }}. {{ _n(check_count, "{n} check each", "{n} checks each") if total > 1 else _n(check_count, "{n} check", "{n} checks") }}{% if total > limit %}. {{ _("A scan takes up to {n}", n=limit) }}{% elif total > rows|length %}. {{ _("The first {n} are shown", n=rows|length) }}{% endif %}
+    {%- else %}{{ _("Type a domain and its row appears here") }}{% endif -%}
   </p>
-  {% if bad %}<p class="plot-bad"><span class="t-medium">Not a valid domain:</span> {% for b in bad[:5] %}<span class="mono">{{ b }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% if bad|length > 5 %} and {{ bad|length - 5 }} more{% endif %}</p>{% endif %}
+  {% if bad %}<p class="plot-bad"><span class="t-medium">{{ _("Not a valid domain:") }}</span> {% for b in bad[:5] %}<span class="mono">{{ b }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% if bad|length > 5 %} {{ _("and {n} more", n=bad|length - 5) }}{% endif %}</p>{% endif %}
   {% if check_count %}
-  {{ wall_table(scope, rows or placeholder, check_count, "Checks that will run on each domain") }}
+  {{ wall_table(scope, rows or placeholder, check_count, _("Checks that will run on each domain")) }}
   {% endif %}
 </div>

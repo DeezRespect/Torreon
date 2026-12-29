@@ -5,11 +5,44 @@
 .sitebar ul{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
 .sitebar nav a{color:var(--muted);text-decoration:none;padding-block:var(--s2)}
 .sitebar nav a:hover{color:var(--text);text-decoration:underline}
+.sitebar nav{margin-left:auto}
+.tongues{border-left:1px solid var(--line-strong);padding-left:var(--s5)}
+.tongues a{color:var(--muted);text-decoration:none;padding-block:var(--s2)}
+.tongues a:hover{color:var(--text);text-decoration:underline}
+.tongues [aria-current]{color:var(--text);font-weight:620}
 .opening .page{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5) var(--split-gap);align-items:end;padding-block:var(--s7) var(--s6)}
 .opening .lede{margin:0}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);margin-top:var(--s5)}
 .button{display:inline-block;background:var(--text);color:var(--ink);border:1px solid var(--text);font:650 1.0625rem/1.25 var(--sans);padding:var(--s3) var(--s5);text-decoration:none}
 .button:hover{background:transparent;color:var(--text)}
+/* The demo can be repaired: choices under the wall, result always in view */
+.repairs{margin-top:var(--s6)}
+.repairs[hidden]{display:none}
+.repairs-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3) var(--s5);margin-bottom:var(--s4)}
+.repairs h3{font-size:1.75rem}
+.repairs-head p{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.repairs button{background:transparent;color:var(--text);border:1px solid var(--line-strong);border-radius:0;font:650 var(--t-small)/1.25 var(--sans);padding:var(--s2) var(--s3);cursor:pointer}
+.repairs button:hover{border-color:var(--text)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:0 var(--s6)}
+.tick{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);align-items:center;padding-block:var(--s2);border-top:1px solid var(--line);cursor:pointer}
+.tick:hover{background:var(--raised)}
+.tick input{appearance:none;width:1.125rem;height:1.125rem;margin:0;border:1px solid var(--line-strong);display:grid;place-content:center;cursor:pointer}
+.tick input:checked{border-color:var(--text)}
+.tick input:checked::before{content:"";width:.625rem;height:.625rem;background:var(--text)}
+.meter{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s2) var(--s6);margin-top:var(--s5);padding-block:var(--s3);background:var(--sunk);border-top:1px solid var(--line-strong);color:var(--muted)}
+.meter p{white-space:nowrap}
+.meter p b{display:inline-block;margin-right:var(--s3);font-size:2.625rem;line-height:1;font-weight:750;font-stretch:75%;color:var(--text);font-variant-numeric:tabular-nums;min-width:3.25rem}
+.meter .meter-count{display:none;color:var(--text)}
+.meter ul{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:var(--t-small)}
+.meter li{display:flex;align-items:center;gap:var(--s2);color:var(--text)}
+.meter .done{color:var(--muted);text-decoration:line-through}
+.outcomes{margin-top:var(--s6)}
+.outcomes th:first-child{width:21%}
+.outcomes th:nth-child(2){width:27%}
+.outcomes td.mono{font-size:var(--t-tiny);line-height:1.7}
+.outcomes .sev{white-space:nowrap}
+.norms th:first-child{width:30%}
+.norms th:last-child{width:30%}
 .band{padding-block:var(--s7);border-top:1px solid var(--line)}
 .wall-section+.band{border-top:0}
 .specimen{border-top:0;padding-block:0}
@@ -27,5 +60,7 @@
 .limits li{border-top:1px solid var(--line);padding-block:var(--s3);max-width:68ch;color:var(--muted)}
 .limits b{color:var(--text)}
 .sitefoot{border-top:1px solid var(--line-strong);color:var(--muted);font-size:var(--t-small)}
+@media (max-width:74rem){.meter ul{display:none}.meter .meter-count{display:block}}
+@media (max-width:44rem){.meter{gap:var(--s4)}.meter p{white-space:normal}.sitebar nav{margin-left:0;order:1;width:100%}.sitebar .tongues{border:0;padding:0}}
 @media (max-width:60rem){.opening .page{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:44rem){.areas>div{grid-template-columns:minmax(0,1fr)}}

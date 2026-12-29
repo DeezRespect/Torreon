@@ -6,9 +6,11 @@ import re
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 from . import __version__
 from .checks import REGISTRY, ScanContext
+from .i18n import Msg
 from .models import DomainReport, ScanReport, Severity
 from .net import LiveTransport, Transport
 
@@ -31,11 +33,11 @@ def normalize(raw: str) -> str:
     try:
         host = host.encode("idna").decode("ascii")
     except UnicodeError as exc:
-        raise InvalidDomain(f"invalid domain: {raw!r}") from exc
+        raise InvalidDomain(Msg("“{domain}” is not a valid domain.", domain=raw)) from exc
     if _HOST.match(host) and _NUMERIC.match(host.rsplit(".", 1)[-1]):
-        raise InvalidDomain(f"{raw!r} is an IP address; use a domain name")
+        raise InvalidDomain(Msg("“{domain}” is an IP address. Use a domain name.", domain=raw))
     if not _HOST.match(host):
-        raise InvalidDomain(f"invalid domain: {raw!r}")
+        raise InvalidDomain(Msg("“{domain}” is not a valid domain.", domain=raw))
     return host
 
 
@@ -56,9 +58,10 @@ def score(report: DomainReport) -> None:
     report.grade = next(g for g, floor in (("A", 90), ("B", 80), ("C", 70), ("D", 60), ("F", 0)) if points >= floor)
 
 
-def scan_domain(domain: str, transport: Transport, only: set[str] | None = None) -> DomainReport:
+def scan_domain(domain: str, transport: Transport, only: set[str] | None = None, now: datetime | None = None) -> DomainReport:
+    """Run every check on one domain. ``now`` is the time that expiry dates are compared with."""
     start = time.perf_counter()
-    ctx = ScanContext(domain=domain, transport=transport)
+    ctx = ScanContext(domain=domain, transport=transport, now=now or datetime.now(timezone.utc))
     report = DomainReport(domain=domain)
     for spec in REGISTRY:
         if only and spec.id not in only and spec.category.name.lower() not in only:
@@ -66,7 +69,7 @@ def scan_domain(domain: str, transport: Transport, only: set[str] | None = None)
         try:
             report.findings.extend(spec.fn(ctx))
         except Exception as exc:  # a broken check must never kill the scan
-            report.errors.append(f"{spec.id} crashed: {exc!r}")
+            report.errors.append(Msg("{check} crashed: {reason}", check=spec.id, reason=repr(exc)))
     report.errors.extend(ctx.errors)
     report.answered = not ctx.unanswered
     score(report)

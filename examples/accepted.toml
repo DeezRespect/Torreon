@@ -1,0 +1,20 @@
+# Risks someone decided to live with. Use it with:
+#   torreon scan yourdomain.com --accepted accepted.toml
+#
+# "issue" is the title as Torreon writes it, in English or Spanish.
+# "domain" can be "*" to cover every domain in the scan.
+# After "expires" the issue counts again.
+
+[[accepted]]
+domain = "shop.acme.example"
+issue = "Permissions-Policy missing"
+reason = "The shop uses no camera, microphone or location"
+owner = "Web team"
+expires = 2027-06-30
+
+[[accepted]]
+domain = "*"
+issue = "No security.txt"
+reason = "Reports arrive through the contact page until the new site is live"
+owner = "IT manager"
+expires = 2027-03-31

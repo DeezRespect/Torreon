@@ -1,0 +1,1959 @@
+{
+  "tool": "torreon",
+  "version": "1.1.0",
+  "started_at": "2026-12-29T07:01:44.366400+00:00",
+  "organization": "ACME (datos de ejemplo)",
+  "average_score": 56,
+  "totals": {
+    "critical": 0,
+    "high": 5,
+    "medium": 10,
+    "low": 13
+  },
+  "domains": [
+    {
+      "domain": "portal.acme.example",
+      "answered": true,
+      "score": 100,
+      "grade": "A",
+      "duration_ms": 0,
+      "summary": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "findings": [
+        {
+          "check_id": "TRN-001",
+          "title": "Trusted certificate that matches the hostname",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Issued by Let's Encrypt.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-002",
+          "title": "Certificate is not close to expiry",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Valid until 2027-07-17 (200 days left).",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-003",
+          "title": "Negotiates TLSv1.3",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Cipher suite: TLS_AES_256_GCM_SHA384.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-004",
+          "title": "HTTP redirects to HTTPS",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "HTTP 301 → https://portal.acme.example/",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "TRN-005",
+          "title": "HSTS enabled",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "HDR-001",
+          "title": "Content Security Policy defined",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "default-src 'self'; script-src 'self' 'nonce-abc'; frame-ancestors 'self'",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-002",
+          "title": "Framing restricted by CSP",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "frame-ancestors 'self'",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-003",
+          "title": "X-Content-Type-Options: nosniff",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Browsers will not guess content types.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-004",
+          "title": "Referrer-Policy set",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Referrer-Policy: strict-origin-when-cross-origin",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-005",
+          "title": "Permissions-Policy set",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "camera=(), microphone=(), geolocation=()",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies are hardened",
+          "category": "Cookies",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Cookies with Secure, HttpOnly and SameSite: 1",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "DSC-001",
+          "title": "No software versions in headers",
+          "category": "Information disclosure",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Server: nginx",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.12",
+            "CSF-PR.PS-01",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        },
+        {
+          "check_id": "EML-001",
+          "title": "SPF record ends in -all",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "v=spf1 include:_spf.google.com -all",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-002",
+          "title": "DMARC enforced (p=reject)",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "v=DMARC1; p=reject; rua=mailto:dmarc@example.com",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-003",
+          "title": "Domain receives email",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "MX: aspmx.l.google.com",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "GOV-001",
+          "title": "security.txt published",
+          "category": "Security governance",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Contact: mailto:security@example.com",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.6.8",
+            "CSF-ID.RA-08",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        }
+      ],
+      "errors": [],
+      "last_known": []
+    },
+    {
+      "domain": "shop.acme.example",
+      "answered": true,
+      "score": 68,
+      "grade": "D",
+      "duration_ms": 0,
+      "summary": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 6
+      },
+      "findings": [
+        {
+          "check_id": "TRN-001",
+          "title": "Trusted certificate that matches the hostname",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Issued by Let's Encrypt.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-002",
+          "title": "Certificate expires in less than 30 days",
+          "category": "Transport security",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Expires on 2027-01-22 (24 days left).",
+          "recommendation": "Automate renewal (ACME/certbot) and alert at least 30 days before expiry.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-003",
+          "title": "Negotiates TLSv1.3",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Cipher suite: TLS_AES_256_GCM_SHA384.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-004",
+          "title": "HTTP redirects to HTTPS",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "HTTP 301 → https://shop.acme.example/",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "TRN-005",
+          "title": "HSTS max-age is too short",
+          "category": "Transport security",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Strict-Transport-Security: max-age=86400",
+          "recommendation": "Send 'Strict-Transport-Security: max-age=31536000; includeSubDomains'.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "HDR-001",
+          "title": "Content Security Policy missing",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No Content-Security-Policy header.",
+          "recommendation": "Define a CSP starting with \"default-src 'self'\" and tighten it per page; roll it out in report-only mode first.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-002",
+          "title": "Site can be embedded in third-party frames",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+          "recommendation": "Add \"Content-Security-Policy: frame-ancestors 'self'\" (or X-Frame-Options: SAMEORIGIN).",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-003",
+          "title": "X-Content-Type-Options: nosniff",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Browsers will not guess content types.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-004",
+          "title": "Referrer-Policy set",
+          "category": "HTTP security headers",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Referrer-Policy: strict-origin-when-cross-origin",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-005",
+          "title": "Permissions-Policy missing",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Camera, microphone, geolocation and other features are not restricted.",
+          "recommendation": "Send e.g. 'Permissions-Policy: camera=(), microphone=(), geolocation=()'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies readable by JavaScript",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without HttpOnly: cart",
+          "recommendation": "Add HttpOnly to session and authentication cookies.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies without SameSite",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without SameSite: cart",
+          "recommendation": "Set SameSite=Lax (or Strict) to reduce CSRF exposure.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "DSC-001",
+          "title": "No software versions in headers",
+          "category": "Information disclosure",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Server: nginx",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.12",
+            "CSF-PR.PS-01",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        },
+        {
+          "check_id": "EML-001",
+          "title": "SPF record ends in -all",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "v=spf1 include:_spf.google.com -all",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-002",
+          "title": "DMARC is monitoring only (p=none)",
+          "category": "Email authentication",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "v=DMARC1; p=none",
+          "recommendation": "Move to p=quarantine, then p=reject, after reviewing aggregate reports.",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-002",
+          "title": "DMARC has no reporting address",
+          "category": "Email authentication",
+          "severity": "low",
+          "passed": false,
+          "evidence": "No rua= tag, so you receive no aggregate reports.",
+          "recommendation": "Add rua=mailto:<address> to see who sends mail as your domain.",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-003",
+          "title": "Domain receives email",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "MX: aspmx.l.google.com",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "GOV-001",
+          "title": "No security.txt",
+          "category": "Security governance",
+          "severity": "low",
+          "passed": false,
+          "evidence": "/.well-known/security.txt answered HTTP 404.",
+          "recommendation": "Publish /.well-known/security.txt with Contact: and Expires: fields (RFC 9116).",
+          "controls": [
+            "ISO-A.6.8",
+            "CSF-ID.RA-08",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        }
+      ],
+      "errors": [],
+      "last_known": []
+    },
+    {
+      "domain": "legacy.acme.example",
+      "answered": true,
+      "score": 0,
+      "grade": "F",
+      "duration_ms": 0,
+      "summary": {
+        "critical": 0,
+        "high": 5,
+        "medium": 4,
+        "low": 7
+      },
+      "findings": [
+        {
+          "check_id": "TRN-001",
+          "title": "Trusted certificate that matches the hostname",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Issued by Let's Encrypt.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-002",
+          "title": "Certificate expires in less than 14 days",
+          "category": "Transport security",
+          "severity": "high",
+          "passed": false,
+          "evidence": "Expires on 2027-01-03 (5 days left).",
+          "recommendation": "Automate renewal (ACME/certbot) and alert at least 30 days before expiry.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-003",
+          "title": "Outdated protocol negotiated (TLSv1.1)",
+          "category": "Transport security",
+          "severity": "high",
+          "passed": false,
+          "evidence": "Best protocol offered to a modern client: TLSv1.1, cipher ECDHE-RSA-AES128-SHA.",
+          "recommendation": "Enable TLS 1.2 and 1.3 and disable TLS 1.0/1.1 (deprecated by RFC 8996).",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-6"
+          ]
+        },
+        {
+          "check_id": "TRN-004",
+          "title": "HTTP does not redirect to HTTPS",
+          "category": "Transport security",
+          "severity": "high",
+          "passed": false,
+          "evidence": "http://legacy.acme.example/ answered 200 without redirecting.",
+          "recommendation": "Return a 301 redirect from every HTTP URL to its HTTPS equivalent.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "TRN-005",
+          "title": "HSTS header missing",
+          "category": "Transport security",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No Strict-Transport-Security header on the HTTPS response.",
+          "recommendation": "Send 'Strict-Transport-Security: max-age=31536000; includeSubDomains'.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10",
+            "BCRA-5.7.4",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "HDR-001",
+          "title": "Content Security Policy missing",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No Content-Security-Policy header.",
+          "recommendation": "Define a CSP starting with \"default-src 'self'\" and tighten it per page; roll it out in report-only mode first.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-002",
+          "title": "Site can be embedded in third-party frames",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+          "recommendation": "Add \"Content-Security-Policy: frame-ancestors 'self'\" (or X-Frame-Options: SAMEORIGIN).",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-003",
+          "title": "X-Content-Type-Options missing",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Browsers may MIME-sniff responses.",
+          "recommendation": "Send 'X-Content-Type-Options: nosniff'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-004",
+          "title": "Weak or missing Referrer-Policy",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "No Referrer-Policy header.",
+          "recommendation": "Send 'Referrer-Policy: strict-origin-when-cross-origin'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "HDR-005",
+          "title": "Permissions-Policy missing",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Camera, microphone, geolocation and other features are not restricted.",
+          "recommendation": "Send e.g. 'Permissions-Policy: camera=(), microphone=(), geolocation=()'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies without the Secure flag",
+          "category": "Cookies",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Without Secure: PHPSESSID",
+          "recommendation": "Mark every cookie Secure so it is never sent over plain HTTP.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies readable by JavaScript",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without HttpOnly: PHPSESSID",
+          "recommendation": "Add HttpOnly to session and authentication cookies.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies without SameSite",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without SameSite: PHPSESSID",
+          "recommendation": "Set SameSite=Lax (or Strict) to reduce CSRF exposure.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1",
+            "BCRA-5.3",
+            "DA641-10"
+          ]
+        },
+        {
+          "check_id": "DSC-001",
+          "title": "Software versions exposed in headers",
+          "category": "Information disclosure",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Server: Apache/2.4.29 (Ubuntu); x-powered-by: PHP/7.2.24",
+          "recommendation": "Remove version details from Server/X-Powered-By so attackers cannot match known CVEs.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.12",
+            "CSF-PR.PS-01",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        },
+        {
+          "check_id": "EML-001",
+          "title": "SPF allows any sender (+all)",
+          "category": "Email authentication",
+          "severity": "high",
+          "passed": false,
+          "evidence": "v=spf1 +all",
+          "recommendation": "Replace '+all' with '-all' (or '~all' while testing).",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-002",
+          "title": "No DMARC record",
+          "category": "Email authentication",
+          "severity": "high",
+          "passed": false,
+          "evidence": "No v=DMARC1 record at _dmarc.legacy.acme.example. The domain receives email (MX present).",
+          "recommendation": "Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>' and move to p=reject once reports are clean.",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-003",
+          "title": "Domain receives email",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "MX: mail.weak.example",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "GOV-001",
+          "title": "No security.txt",
+          "category": "Security governance",
+          "severity": "low",
+          "passed": false,
+          "evidence": "/.well-known/security.txt answered HTTP 404.",
+          "recommendation": "Publish /.well-known/security.txt with Contact: and Expires: fields (RFC 9116).",
+          "controls": [
+            "ISO-A.6.8",
+            "CSF-ID.RA-08",
+            "BCRA-5.8.2",
+            "DA641-8"
+          ]
+        }
+      ],
+      "errors": [],
+      "last_known": []
+    },
+    {
+      "domain": "old.acme.example",
+      "answered": false,
+      "score": null,
+      "grade": null,
+      "duration_ms": 0,
+      "summary": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 0
+      },
+      "findings": [
+        {
+          "check_id": "EML-001",
+          "title": "No SPF record",
+          "category": "Email authentication",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No v=spf1 TXT record on old.acme.example; anyone can claim to send mail from it.",
+          "recommendation": "Publish one TXT record like 'v=spf1 include:<your-provider> -all'.",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-002",
+          "title": "No DMARC record",
+          "category": "Email authentication",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No v=DMARC1 record at _dmarc.old.acme.example.",
+          "recommendation": "Publish 'v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>' and move to p=reject once reports are clean.",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        },
+        {
+          "check_id": "EML-003",
+          "title": "Domain has no MX records",
+          "category": "Email authentication",
+          "severity": "info",
+          "passed": true,
+          "evidence": "No inbound mail. Consider 'v=spf1 -all' and DMARC p=reject to block spoofing anyway.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.5.14",
+            "CSF-PR.PS-01",
+            "CIS-9.5",
+            "BCRA-5.3",
+            "DA641-9"
+          ]
+        }
+      ],
+      "errors": [
+        "TLS handshake with old.acme.example:443 failed: timed out",
+        "GET http://old.acme.example/ failed: timed out",
+        "GET https://old.acme.example/ failed: timed out",
+        "GET https://old.acme.example/.well-known/security.txt failed: timed out"
+      ],
+      "last_known": [
+        {
+          "check_id": "TRN-001",
+          "title": "Trusted certificate that matches the hostname",
+          "category": "Transport security",
+          "severity": "info",
+          "passed": true,
+          "evidence": "Issued by Let's Encrypt.",
+          "recommendation": "",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10"
+          ]
+        },
+        {
+          "check_id": "TRN-002",
+          "title": "Certificate expires in less than 30 days",
+          "category": "Transport security",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Expires on 2027-01-03 (25 days left).",
+          "recommendation": "Automate renewal (ACME/certbot) and alert at least 30 days before expiry.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10"
+          ]
+        },
+        {
+          "check_id": "TRN-003",
+          "title": "Outdated protocol negotiated (TLSv1.1)",
+          "category": "Transport security",
+          "severity": "high",
+          "passed": false,
+          "evidence": "Best protocol offered to a modern client: TLSv1.1, cipher ECDHE-RSA-AES128-SHA.",
+          "recommendation": "Enable TLS 1.2 and 1.3 and disable TLS 1.0/1.1 (deprecated by RFC 8996).",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10"
+          ]
+        },
+        {
+          "check_id": "TRN-004",
+          "title": "HTTP does not redirect to HTTPS",
+          "category": "Transport security",
+          "severity": "high",
+          "passed": false,
+          "evidence": "http://old.acme.example/ answered 200 without redirecting.",
+          "recommendation": "Return a 301 redirect from every HTTP URL to its HTTPS equivalent.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10"
+          ]
+        },
+        {
+          "check_id": "TRN-005",
+          "title": "HSTS header missing",
+          "category": "Transport security",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No Strict-Transport-Security header on the HTTPS response.",
+          "recommendation": "Send 'Strict-Transport-Security: max-age=31536000; includeSubDomains'.",
+          "controls": [
+            "ISO-A.8.24",
+            "ISO-A.8.20",
+            "CSF-PR.DS-02",
+            "CIS-3.10"
+          ]
+        },
+        {
+          "check_id": "HDR-001",
+          "title": "Content Security Policy missing",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "No Content-Security-Policy header.",
+          "recommendation": "Define a CSP starting with \"default-src 'self'\" and tighten it per page; roll it out in report-only mode first.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "HDR-002",
+          "title": "Site can be embedded in third-party frames",
+          "category": "HTTP security headers",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+          "recommendation": "Add \"Content-Security-Policy: frame-ancestors 'self'\" (or X-Frame-Options: SAMEORIGIN).",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "HDR-003",
+          "title": "X-Content-Type-Options missing",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Browsers may MIME-sniff responses.",
+          "recommendation": "Send 'X-Content-Type-Options: nosniff'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "HDR-004",
+          "title": "Weak or missing Referrer-Policy",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "No Referrer-Policy header.",
+          "recommendation": "Send 'Referrer-Policy: strict-origin-when-cross-origin'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "HDR-005",
+          "title": "Permissions-Policy missing",
+          "category": "HTTP security headers",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Camera, microphone, geolocation and other features are not restricted.",
+          "recommendation": "Send e.g. 'Permissions-Policy: camera=(), microphone=(), geolocation=()'.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies without the Secure flag",
+          "category": "Cookies",
+          "severity": "medium",
+          "passed": false,
+          "evidence": "Without Secure: PHPSESSID",
+          "recommendation": "Mark every cookie Secure so it is never sent over plain HTTP.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies readable by JavaScript",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without HttpOnly: PHPSESSID",
+          "recommendation": "Add HttpOnly to session and authentication cookies.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "CKE-001",
+          "title": "Cookies without SameSite",
+          "category": "Cookies",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Without SameSite: PHPSESSID",
+          "recommendation": "Set SameSite=Lax (or Strict) to reduce CSRF exposure.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.26",
+            "CSF-PR.PS-01",
+            "CIS-4.1"
+          ]
+        },
+        {
+          "check_id": "DSC-001",
+          "title": "Software versions exposed in headers",
+          "category": "Information disclosure",
+          "severity": "low",
+          "passed": false,
+          "evidence": "Server: Apache/2.4.29 (Ubuntu); x-powered-by: PHP/7.2.24",
+          "recommendation": "Remove version details from Server/X-Powered-By so attackers cannot match known CVEs.",
+          "controls": [
+            "ISO-A.8.9",
+            "ISO-A.8.12",
+            "CSF-PR.PS-01"
+          ]
+        },
+        {
+          "check_id": "GOV-001",
+          "title": "No security.txt",
+          "category": "Security governance",
+          "severity": "low",
+          "passed": false,
+          "evidence": "/.well-known/security.txt answered HTTP 404.",
+          "recommendation": "Publish /.well-known/security.txt with Contact: and Expires: fields (RFC 9116).",
+          "controls": [
+            "ISO-A.6.8",
+            "CSF-ID.RA-08"
+          ]
+        }
+      ]
+    }
+  ],
+  "accepted_risks": [
+    {
+      "domain": "shop.acme.example",
+      "issue": "Permissions-Policy missing",
+      "reason": "La tienda no usa cámara, micrófono ni ubicación",
+      "owner": "Equipo web",
+      "expires": "2027-06-27",
+      "status": "active"
+    }
+  ],
+  "history": [
+    {
+      "started_at": "2026-10-14T07:01:44.366400+00:00",
+      "average_score": 32,
+      "graded_domains": 4,
+      "totals": {
+        "critical": 0,
+        "high": 10,
+        "medium": 16,
+        "low": 22
+      },
+      "open_cases": 5
+    },
+    {
+      "started_at": "2026-12-09T07:01:44.366400+00:00",
+      "average_score": 43,
+      "graded_domains": 4,
+      "totals": {
+        "critical": 0,
+        "high": 7,
+        "medium": 16,
+        "low": 21
+      },
+      "open_cases": 5
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "mail",
+      "title": "Send email that looks like yours",
+      "open": [
+        {
+          "domain": "shop.acme.example",
+          "issues": [
+            "DMARC is monitoring only (p=none)"
+          ],
+          "stopped_by": [
+            "DMARC is monitoring only (p=none)"
+          ]
+        },
+        {
+          "domain": "legacy.acme.example",
+          "issues": [
+            "SPF allows any sender (+all)",
+            "No DMARC record"
+          ],
+          "stopped_by": [
+            "SPF allows any sender (+all)",
+            "No DMARC record"
+          ]
+        },
+        {
+          "domain": "old.acme.example",
+          "issues": [
+            "No DMARC record"
+          ],
+          "stopped_by": [
+            "No DMARC record"
+          ]
+        }
+      ],
+      "closed": [
+        "portal.acme.example"
+      ],
+      "unknown": []
+    },
+    {
+      "id": "copy",
+      "title": "Pass off a copy as the real site",
+      "open": [],
+      "closed": [
+        "portal.acme.example",
+        "shop.acme.example",
+        "legacy.acme.example"
+      ],
+      "unknown": [
+        "old.acme.example"
+      ]
+    },
+    {
+      "id": "visit",
+      "title": "Read or change a visit",
+      "open": [
+        {
+          "domain": "legacy.acme.example",
+          "issues": [
+            "HTTP does not redirect to HTTPS",
+            "HSTS header missing"
+          ],
+          "stopped_by": [
+            "HTTP does not redirect to HTTPS",
+            "HSTS header missing"
+          ]
+        }
+      ],
+      "closed": [
+        "portal.acme.example",
+        "shop.acme.example"
+      ],
+      "unknown": [
+        "old.acme.example"
+      ]
+    },
+    {
+      "id": "session",
+      "title": "Take over an open session",
+      "open": [
+        {
+          "domain": "shop.acme.example",
+          "issues": [
+            "Content Security Policy missing",
+            "Cookies readable by JavaScript"
+          ],
+          "stopped_by": [
+            "Content Security Policy missing"
+          ]
+        },
+        {
+          "domain": "legacy.acme.example",
+          "issues": [
+            "HTTP does not redirect to HTTPS",
+            "HSTS header missing",
+            "Content Security Policy missing",
+            "Cookies without the Secure flag",
+            "Cookies readable by JavaScript"
+          ],
+          "stopped_by": [
+            "Content Security Policy missing",
+            "Cookies without the Secure flag"
+          ]
+        }
+      ],
+      "closed": [
+        "portal.acme.example"
+      ],
+      "unknown": [
+        "old.acme.example"
+      ]
+    },
+    {
+      "id": "frame",
+      "title": "Hide the site inside another page",
+      "open": [
+        {
+          "domain": "shop.acme.example",
+          "issues": [
+            "Site can be embedded in third-party frames"
+          ],
+          "stopped_by": [
+            "Site can be embedded in third-party frames"
+          ]
+        },
+        {
+          "domain": "legacy.acme.example",
+          "issues": [
+            "Site can be embedded in third-party frames"
+          ],
+          "stopped_by": [
+            "Site can be embedded in third-party frames"
+          ]
+        }
+      ],
+      "closed": [
+        "portal.acme.example"
+      ],
+      "unknown": [
+        "old.acme.example"
+      ]
+    },
+    {
+      "id": "version",
+      "title": "Look up known flaws for your software",
+      "open": [
+        {
+          "domain": "legacy.acme.example",
+          "issues": [
+            "Software versions exposed in headers"
+          ],
+          "stopped_by": [
+            "Software versions exposed in headers"
+          ]
+        }
+      ],
+      "closed": [
+        "portal.acme.example",
+        "shop.acme.example"
+      ],
+      "unknown": [
+        "old.acme.example"
+      ]
+    }
+  ],
+  "comparison": {
+    "since": "2026-12-09T07:01:44.366400+00:00",
+    "version": "1.1.0",
+    "counts": {
+      "new": 1,
+      "worse": 1,
+      "first": 1,
+      "unverified": 14,
+      "better": 1,
+      "fixed": 4,
+      "same": 24
+    },
+    "changes": [
+      {
+        "domain": "shop.acme.example",
+        "check_id": "TRN-002",
+        "status": "new",
+        "issue": "Certificate expires in less than 30 days",
+        "severity": "medium",
+        "issue_before": null,
+        "severity_before": null,
+        "evidence_before": null,
+        "evidence": "Expires on 2027-01-22 (24 days left)."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "TRN-002",
+        "status": "worse",
+        "issue": "Certificate expires in less than 14 days",
+        "severity": "high",
+        "issue_before": "Certificate expires in less than 30 days",
+        "severity_before": "medium",
+        "evidence_before": "Expires on 2027-01-03 (25 days left).",
+        "evidence": "Expires on 2027-01-03 (5 days left)."
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "EML-002",
+        "status": "first",
+        "issue": "DMARC has no reporting address",
+        "severity": "low",
+        "issue_before": null,
+        "severity_before": null,
+        "evidence_before": null,
+        "evidence": "No rua= tag, so you receive no aggregate reports."
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "TRN-003",
+        "status": "unverified",
+        "issue": "Outdated protocol negotiated (TLSv1.1)",
+        "severity": "high",
+        "issue_before": "Outdated protocol negotiated (TLSv1.1)",
+        "severity_before": "high",
+        "evidence_before": "Best protocol offered to a modern client: TLSv1.1, cipher ECDHE-RSA-AES128-SHA.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "TRN-004",
+        "status": "unverified",
+        "issue": "HTTP does not redirect to HTTPS",
+        "severity": "high",
+        "issue_before": "HTTP does not redirect to HTTPS",
+        "severity_before": "high",
+        "evidence_before": "http://old.acme.example/ answered 200 without redirecting.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "TRN-002",
+        "status": "unverified",
+        "issue": "Certificate expires in less than 30 days",
+        "severity": "medium",
+        "issue_before": "Certificate expires in less than 30 days",
+        "severity_before": "medium",
+        "evidence_before": "Expires on 2027-01-03 (25 days left).",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "TRN-005",
+        "status": "unverified",
+        "issue": "HSTS header missing",
+        "severity": "medium",
+        "issue_before": "HSTS header missing",
+        "severity_before": "medium",
+        "evidence_before": "No Strict-Transport-Security header on the HTTPS response.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "HDR-001",
+        "status": "unverified",
+        "issue": "Content Security Policy missing",
+        "severity": "medium",
+        "issue_before": "Content Security Policy missing",
+        "severity_before": "medium",
+        "evidence_before": "No Content-Security-Policy header.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "HDR-002",
+        "status": "unverified",
+        "issue": "Site can be embedded in third-party frames",
+        "severity": "medium",
+        "issue_before": "Site can be embedded in third-party frames",
+        "severity_before": "medium",
+        "evidence_before": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "CKE-001",
+        "status": "unverified",
+        "issue": "Cookies without the Secure flag",
+        "severity": "medium",
+        "issue_before": "Cookies without the Secure flag",
+        "severity_before": "medium",
+        "evidence_before": "Without Secure: PHPSESSID",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "CKE-001",
+        "status": "unverified",
+        "issue": "Cookies readable by JavaScript",
+        "severity": "low",
+        "issue_before": "Cookies readable by JavaScript",
+        "severity_before": "low",
+        "evidence_before": "Without HttpOnly: PHPSESSID",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "CKE-001",
+        "status": "unverified",
+        "issue": "Cookies without SameSite",
+        "severity": "low",
+        "issue_before": "Cookies without SameSite",
+        "severity_before": "low",
+        "evidence_before": "Without SameSite: PHPSESSID",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "HDR-003",
+        "status": "unverified",
+        "issue": "X-Content-Type-Options missing",
+        "severity": "low",
+        "issue_before": "X-Content-Type-Options missing",
+        "severity_before": "low",
+        "evidence_before": "Browsers may MIME-sniff responses.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "HDR-004",
+        "status": "unverified",
+        "issue": "Weak or missing Referrer-Policy",
+        "severity": "low",
+        "issue_before": "Weak or missing Referrer-Policy",
+        "severity_before": "low",
+        "evidence_before": "No Referrer-Policy header.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "HDR-005",
+        "status": "unverified",
+        "issue": "Permissions-Policy missing",
+        "severity": "low",
+        "issue_before": "Permissions-Policy missing",
+        "severity_before": "low",
+        "evidence_before": "Camera, microphone, geolocation and other features are not restricted.",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "DSC-001",
+        "status": "unverified",
+        "issue": "Software versions exposed in headers",
+        "severity": "low",
+        "issue_before": "Software versions exposed in headers",
+        "severity_before": "low",
+        "evidence_before": "Server: Apache/2.4.29 (Ubuntu); x-powered-by: PHP/7.2.24",
+        "evidence": null
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "GOV-001",
+        "status": "unverified",
+        "issue": "No security.txt",
+        "severity": "low",
+        "issue_before": "No security.txt",
+        "severity_before": "low",
+        "evidence_before": "/.well-known/security.txt answered HTTP 404.",
+        "evidence": null
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "EML-002",
+        "status": "better",
+        "issue": "DMARC is monitoring only (p=none)",
+        "severity": "medium",
+        "issue_before": "No DMARC record",
+        "severity_before": "high",
+        "evidence_before": "No v=DMARC1 record at _dmarc.shop.acme.example. The domain receives email (MX present).",
+        "evidence": "v=DMARC1; p=none"
+      },
+      {
+        "domain": "portal.acme.example",
+        "check_id": "TRN-005",
+        "status": "fixed",
+        "issue": "HSTS header missing",
+        "severity": "medium",
+        "issue_before": "HSTS header missing",
+        "severity_before": "medium",
+        "evidence_before": "No Strict-Transport-Security header on the HTTPS response.",
+        "evidence": "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload"
+      },
+      {
+        "domain": "portal.acme.example",
+        "check_id": "HDR-002",
+        "status": "fixed",
+        "issue": "Site can be embedded in third-party frames",
+        "severity": "medium",
+        "issue_before": "Site can be embedded in third-party frames",
+        "severity_before": "medium",
+        "evidence_before": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+        "evidence": "frame-ancestors 'self'"
+      },
+      {
+        "domain": "portal.acme.example",
+        "check_id": "HDR-001",
+        "status": "fixed",
+        "issue": "CSP allows inline scripts",
+        "severity": "low",
+        "issue_before": "CSP allows inline scripts",
+        "severity_before": "low",
+        "evidence_before": "script-src: 'self' 'unsafe-inline'",
+        "evidence": "default-src 'self'; script-src 'self' 'nonce-abc'; frame-ancestors 'self'"
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "HDR-003",
+        "status": "fixed",
+        "issue": "X-Content-Type-Options missing",
+        "severity": "low",
+        "issue_before": "X-Content-Type-Options missing",
+        "severity_before": "low",
+        "evidence_before": "Browsers may MIME-sniff responses.",
+        "evidence": "Browsers will not guess content types."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "TRN-003",
+        "status": "same",
+        "issue": "Outdated protocol negotiated (TLSv1.1)",
+        "severity": "high",
+        "issue_before": "Outdated protocol negotiated (TLSv1.1)",
+        "severity_before": "high",
+        "evidence_before": "Best protocol offered to a modern client: TLSv1.1, cipher ECDHE-RSA-AES128-SHA.",
+        "evidence": "Best protocol offered to a modern client: TLSv1.1, cipher ECDHE-RSA-AES128-SHA."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "TRN-004",
+        "status": "same",
+        "issue": "HTTP does not redirect to HTTPS",
+        "severity": "high",
+        "issue_before": "HTTP does not redirect to HTTPS",
+        "severity_before": "high",
+        "evidence_before": "http://legacy.acme.example/ answered 200 without redirecting.",
+        "evidence": "http://legacy.acme.example/ answered 200 without redirecting."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "EML-001",
+        "status": "same",
+        "issue": "SPF allows any sender (+all)",
+        "severity": "high",
+        "issue_before": "SPF allows any sender (+all)",
+        "severity_before": "high",
+        "evidence_before": "v=spf1 +all",
+        "evidence": "v=spf1 +all"
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "EML-002",
+        "status": "same",
+        "issue": "No DMARC record",
+        "severity": "high",
+        "issue_before": "No DMARC record",
+        "severity_before": "high",
+        "evidence_before": "No v=DMARC1 record at _dmarc.legacy.acme.example. The domain receives email (MX present).",
+        "evidence": "No v=DMARC1 record at _dmarc.legacy.acme.example. The domain receives email (MX present)."
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "HDR-001",
+        "status": "same",
+        "issue": "Content Security Policy missing",
+        "severity": "medium",
+        "issue_before": "Content Security Policy missing",
+        "severity_before": "medium",
+        "evidence_before": "No Content-Security-Policy header.",
+        "evidence": "No Content-Security-Policy header."
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "HDR-002",
+        "status": "same",
+        "issue": "Site can be embedded in third-party frames",
+        "severity": "medium",
+        "issue_before": "Site can be embedded in third-party frames",
+        "severity_before": "medium",
+        "evidence_before": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+        "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "TRN-005",
+        "status": "same",
+        "issue": "HSTS header missing",
+        "severity": "medium",
+        "issue_before": "HSTS header missing",
+        "severity_before": "medium",
+        "evidence_before": "No Strict-Transport-Security header on the HTTPS response.",
+        "evidence": "No Strict-Transport-Security header on the HTTPS response."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "HDR-001",
+        "status": "same",
+        "issue": "Content Security Policy missing",
+        "severity": "medium",
+        "issue_before": "Content Security Policy missing",
+        "severity_before": "medium",
+        "evidence_before": "No Content-Security-Policy header.",
+        "evidence": "No Content-Security-Policy header."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "HDR-002",
+        "status": "same",
+        "issue": "Site can be embedded in third-party frames",
+        "severity": "medium",
+        "issue_before": "Site can be embedded in third-party frames",
+        "severity_before": "medium",
+        "evidence_before": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+        "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "CKE-001",
+        "status": "same",
+        "issue": "Cookies without the Secure flag",
+        "severity": "medium",
+        "issue_before": "Cookies without the Secure flag",
+        "severity_before": "medium",
+        "evidence_before": "Without Secure: PHPSESSID",
+        "evidence": "Without Secure: PHPSESSID"
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "EML-001",
+        "status": "same",
+        "issue": "No SPF record",
+        "severity": "medium",
+        "issue_before": "No SPF record",
+        "severity_before": "medium",
+        "evidence_before": "No v=spf1 TXT record on old.acme.example; anyone can claim to send mail from it.",
+        "evidence": "No v=spf1 TXT record on old.acme.example; anyone can claim to send mail from it."
+      },
+      {
+        "domain": "old.acme.example",
+        "check_id": "EML-002",
+        "status": "same",
+        "issue": "No DMARC record",
+        "severity": "medium",
+        "issue_before": "No DMARC record",
+        "severity_before": "medium",
+        "evidence_before": "No v=DMARC1 record at _dmarc.old.acme.example.",
+        "evidence": "No v=DMARC1 record at _dmarc.old.acme.example."
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "TRN-005",
+        "status": "same",
+        "issue": "HSTS max-age is too short",
+        "severity": "low",
+        "issue_before": "HSTS max-age is too short",
+        "severity_before": "low",
+        "evidence_before": "Strict-Transport-Security: max-age=86400",
+        "evidence": "Strict-Transport-Security: max-age=86400"
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "HDR-005",
+        "status": "same",
+        "issue": "Permissions-Policy missing",
+        "severity": "low",
+        "issue_before": "Permissions-Policy missing",
+        "severity_before": "low",
+        "evidence_before": "Camera, microphone, geolocation and other features are not restricted.",
+        "evidence": "Camera, microphone, geolocation and other features are not restricted."
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "CKE-001",
+        "status": "same",
+        "issue": "Cookies readable by JavaScript",
+        "severity": "low",
+        "issue_before": "Cookies readable by JavaScript",
+        "severity_before": "low",
+        "evidence_before": "Without HttpOnly: cart",
+        "evidence": "Without HttpOnly: cart"
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "CKE-001",
+        "status": "same",
+        "issue": "Cookies without SameSite",
+        "severity": "low",
+        "issue_before": "Cookies without SameSite",
+        "severity_before": "low",
+        "evidence_before": "Without SameSite: cart",
+        "evidence": "Without SameSite: cart"
+      },
+      {
+        "domain": "shop.acme.example",
+        "check_id": "GOV-001",
+        "status": "same",
+        "issue": "No security.txt",
+        "severity": "low",
+        "issue_before": "No security.txt",
+        "severity_before": "low",
+        "evidence_before": "/.well-known/security.txt answered HTTP 404.",
+        "evidence": "/.well-known/security.txt answered HTTP 404."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "CKE-001",
+        "status": "same",
+        "issue": "Cookies readable by JavaScript",
+        "severity": "low",
+        "issue_before": "Cookies readable by JavaScript",
+        "severity_before": "low",
+        "evidence_before": "Without HttpOnly: PHPSESSID",
+        "evidence": "Without HttpOnly: PHPSESSID"
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "CKE-001",
+        "status": "same",
+        "issue": "Cookies without SameSite",
+        "severity": "low",
+        "issue_before": "Cookies without SameSite",
+        "severity_before": "low",
+        "evidence_before": "Without SameSite: PHPSESSID",
+        "evidence": "Without SameSite: PHPSESSID"
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "HDR-003",
+        "status": "same",
+        "issue": "X-Content-Type-Options missing",
+        "severity": "low",
+        "issue_before": "X-Content-Type-Options missing",
+        "severity_before": "low",
+        "evidence_before": "Browsers may MIME-sniff responses.",
+        "evidence": "Browsers may MIME-sniff responses."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "HDR-004",
+        "status": "same",
+        "issue": "Weak or missing Referrer-Policy",
+        "severity": "low",
+        "issue_before": "Weak or missing Referrer-Policy",
+        "severity_before": "low",
+        "evidence_before": "No Referrer-Policy header.",
+        "evidence": "No Referrer-Policy header."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "HDR-005",
+        "status": "same",
+        "issue": "Permissions-Policy missing",
+        "severity": "low",
+        "issue_before": "Permissions-Policy missing",
+        "severity_before": "low",
+        "evidence_before": "Camera, microphone, geolocation and other features are not restricted.",
+        "evidence": "Camera, microphone, geolocation and other features are not restricted."
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "DSC-001",
+        "status": "same",
+        "issue": "Software versions exposed in headers",
+        "severity": "low",
+        "issue_before": "Software versions exposed in headers",
+        "severity_before": "low",
+        "evidence_before": "Server: Apache/2.4.29 (Ubuntu); x-powered-by: PHP/7.2.24",
+        "evidence": "Server: Apache/2.4.29 (Ubuntu); x-powered-by: PHP/7.2.24"
+      },
+      {
+        "domain": "legacy.acme.example",
+        "check_id": "GOV-001",
+        "status": "same",
+        "issue": "No security.txt",
+        "severity": "low",
+        "issue_before": "No security.txt",
+        "severity_before": "low",
+        "evidence_before": "/.well-known/security.txt answered HTTP 404.",
+        "evidence": "/.well-known/security.txt answered HTTP 404."
+      }
+    ],
+    "cases_stopped": [
+      {
+        "case": "visit",
+        "domain": "portal.acme.example"
+      },
+      {
+        "case": "frame",
+        "domain": "portal.acme.example"
+      }
+    ],
+    "cases_opened": [],
+    "not_scanned": []
+  }
+}
